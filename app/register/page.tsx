@@ -9,7 +9,8 @@ import {
   ShoppingBasket,
   User,
   Mail,
-  Image as ImageIcon,
+  Upload,
+  Loader2,
   Lock,
   Eye,
   EyeOff,
@@ -22,12 +23,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AuthVisualPanel from "@/components/AuthVisualPanel";
 import { signIn, signUp } from "@/lib/auth-client";
+import { uploadImage } from "@/lib/upload-image";
 
 export default function RegisterPage() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<"Normal User" | "Store Manager">(
     "Normal User"
@@ -39,8 +42,31 @@ export default function RegisterPage() {
   const hasLower = /[a-z]/.test(password);
   const hasMinLength = password.length >= 6;
 
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingPhoto(true);
+    try {
+      const url = await uploadImage(file, "greenbasket/users");
+      setPhotoUrl(url);
+      toast.success("Photo uploaded successfully.");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to upload photo."
+      );
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (uploadingPhoto) {
+      toast.error("Please wait for your photo upload to finish.");
+      return;
+    }
 
     if (!hasUpper || !hasLower || !hasMinLength) {
       toast.error(
@@ -55,7 +81,7 @@ export default function RegisterPage() {
       name: name.trim(),
       email: email.trim(),
       password,
-      image: photoUrl.trim() || undefined,
+      image: photoUrl || undefined,
       role,
     });
 
@@ -205,24 +231,55 @@ export default function RegisterPage() {
               </div>
             </div>
 
+            {/* Profile Photo Upload (Cloudinary) */}
             <div>
               <label
                 htmlFor="reg-photo"
                 className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#003B2F]/75"
               >
-                Photo URL
+                Profile Photo
               </label>
-              <div className="relative">
-                <ImageIcon className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#003B2F]/45" />
-                <Input
+              <label
+                htmlFor="reg-photo"
+                className="flex h-14 cursor-pointer items-center justify-between gap-3 rounded-2xl border border-dashed border-[#003B2F]/25 bg-white px-4 shadow-[0_2px_10px_rgba(0,59,47,0.03)] transition hover:border-[#2FA84F]"
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  {photoUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={photoUrl}
+                      alt="Profile preview"
+                      className="h-10 w-10 shrink-0 rounded-full border-2 border-[#A6E22E] object-cover object-top"
+                    />
+                  ) : (
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FAF7F0] text-[#003B2F]/70">
+                      {uploadingPhoto ? (
+                        <Loader2 className="h-4 w-4 animate-spin text-[#2FA84F]" />
+                      ) : (
+                        <Upload className="h-4 w-4" />
+                      )}
+                    </span>
+                  )}
+                  <span className="truncate text-sm text-[#003B2F]/70">
+                    {uploadingPhoto
+                      ? "Uploading photo..."
+                      : photoUrl
+                        ? "Photo uploaded — click to change"
+                        : "Choose an image to upload"}
+                  </span>
+                </div>
+                <span className="shrink-0 rounded-full bg-[#FAF7F0] px-3 py-1 text-xs font-bold text-[#003B2F]">
+                  Browse
+                </span>
+                <input
                   id="reg-photo"
-                  type="url"
-                  value={photoUrl}
-                  onChange={(e) => setPhotoUrl(e.target.value)}
-                  placeholder="https://example.com/avatar.jpg"
-                  className="h-11 rounded-2xl border-[#003B2F]/15 bg-white pl-11 text-sm shadow-[0_2px_10px_rgba(0,59,47,0.03)] focus-visible:ring-[#2FA84F]"
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoChange}
+                  disabled={uploadingPhoto}
+                  className="hidden"
                 />
-              </div>
+              </label>
             </div>
 
             <div>
@@ -280,7 +337,7 @@ export default function RegisterPage() {
 
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || uploadingPhoto}
               className="mt-2 h-12 w-full rounded-full bg-[#A6E22E] text-sm font-bold text-[#003B2F] shadow-[0_12px_30px_rgba(166,226,46,0.35)] transition hover:bg-[#95cf24]"
             >
               {loading ? "Creating account..." : "Register"}
@@ -299,7 +356,7 @@ export default function RegisterPage() {
           <Button
             type="button"
             variant="outline"
-            disabled={loading}
+            disabled={loading || uploadingPhoto}
             onClick={handleGoogleLogin}
             className="h-11 w-full rounded-full border-[#003B2F]/15 bg-white font-semibold text-[#003B2F] shadow-[0_2px_10px_rgba(0,59,47,0.03)] hover:bg-[#003B2F]/5"
           >
