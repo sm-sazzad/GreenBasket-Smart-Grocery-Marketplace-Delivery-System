@@ -1,0 +1,283 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
+import {
+  ShoppingBasket,
+  Menu,
+  ChevronDown,
+  LayoutDashboard,
+  ClipboardList,
+  LogOut,
+} from "lucide-react";
+
+/* shadcn/ui components */
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetClose,
+} from "@/components/ui/sheet";
+import { Separator } from "@/components/ui/separator";
+
+type NavbarUser = {
+  name: string;
+  role: string; // "Customer" | "Store Manager" | "Admin"
+  avatar?: string;
+} | null;
+
+const links = [
+  { label: "Home", href: "/" },
+  { label: "Shop", href: "/shop" },
+  { label: "Stores", href: "/stores" },
+  { label: "Deals", href: "/deals" },
+  { label: "About", href: "/about" },
+  { label: "Dashboard", href: "/dashboard" },
+];
+
+export default function Navbar({
+  user = null,
+  cartCount = 0,
+  onLogout,
+}: {
+  user?: NavbarUser;
+  cartCount?: number;
+  onLogout?: () => void;
+}) {
+  const pathname = usePathname();
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname?.startsWith(href);
+
+  return (
+    <header className="sticky top-0 z-50 w-full bg-[#003B2F] text-white shadow-[0_10px_40px_rgba(0,59,47,0.35)]">
+      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+        {/* Logo */}
+        <Link href="/" className="flex shrink-0 items-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A6E22E] text-[#003B2F]">
+            <ShoppingBasket className="h-5 w-5" strokeWidth={2.4} />
+          </span>
+          <span className="text-xl font-extrabold tracking-tight">
+            Green<span className="text-[#A6E22E]">Basket</span>
+          </span>
+        </Link>
+
+        {/* Desktop links */}
+        <nav className="hidden items-center gap-1 lg:flex">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={`relative rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${
+                isActive(link.href)
+                  ? "text-[#A6E22E]"
+                  : "text-white/85 hover:text-white"
+              }`}
+            >
+              {link.label}
+              {isActive(link.href) && (
+                <motion.span
+                  layoutId="nav-underline"
+                  className="absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-[#A6E22E]"
+                />
+              )}
+            </Link>
+          ))}
+        </nav>
+
+        {/* Right side */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          {/* Basket with shadcn Badge count */}
+          <Button
+            nativeButton={false}
+            variant="outline"
+            className="relative rounded-full border-white/25 bg-transparent text-white hover:border-[#A6E22E] hover:bg-transparent hover:text-[#A6E22E]"
+            render={<Link href="/dashboard/cart" />}
+          >
+            <ShoppingBasket className="h-4 w-4" />
+            <span className="hidden sm:inline">Basket</span>
+            {cartCount > 0 && (
+              <Badge className="absolute -right-2 -top-2 h-5 min-w-5 justify-center rounded-full border-0 bg-red-500 px-1 text-[11px] font-bold text-white hover:bg-red-500">
+                {cartCount}
+              </Badge>
+            )}
+          </Button>
+
+          {user ? (
+            /* Logged in: shadcn Avatar + DropdownMenu */
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    className="h-auto rounded-full py-1 pl-1 pr-2 text-white hover:bg-white/10 hover:text-white"
+                  />
+                }
+              >
+                <Avatar className="h-9 w-9 ring-2 ring-[#A6E22E]">
+                  <AvatarImage src={user.avatar} alt={user.name} />
+                  <AvatarFallback className="bg-[#A6E22E] font-bold text-[#003B2F]">
+                    {user.name.charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="hidden text-left leading-tight md:block">
+                  <span className="block text-sm font-semibold">
+                    {user.name}
+                  </span>
+                  <span className="block text-xs text-[#A6E22E]">
+                    {user.role}
+                  </span>
+                </span>
+                <ChevronDown className="h-4 w-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 rounded-2xl">
+                <DropdownMenuLabel>
+                  {user.name}
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    {user.role}
+                  </span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem render={<Link href="/dashboard" />}>
+                  <LayoutDashboard className="mr-2 h-4 w-4" />
+                  My Dashboard
+                </DropdownMenuItem>
+                <DropdownMenuItem render={<Link href="/dashboard/my-orders" />}>
+                  <ClipboardList className="mr-2 h-4 w-4" />
+                  My Orders
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={onLogout}
+                  className="text-red-600 focus:text-red-600"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            /* Logged out: Login / Register beside Basket */
+            <>
+              <Button
+                nativeButton={false}
+                variant="ghost"
+                className="hidden rounded-full text-white hover:bg-white/10 hover:text-white sm:inline-flex"
+                render={<Link href="/login" />}
+              >
+                Login
+              </Button>
+              <Button
+                nativeButton={false}
+                className="hidden rounded-full bg-[#A6E22E] font-semibold text-[#003B2F] hover:bg-[#95cf24] sm:inline-flex"
+                render={<Link href="/register" />}
+              >
+                Register
+              </Button>
+            </>
+          )}
+
+          {/* Mobile menu: shadcn Sheet */}
+          <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+            <SheetTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="rounded-full text-white hover:bg-white/10 hover:text-white lg:hidden"
+                  aria-label="Open menu"
+                />
+              }
+            >
+              <Menu className="h-5 w-5" />
+            </SheetTrigger>
+            <SheetContent
+              side="right"
+              className="w-[300px] bg-[#003B2F] text-white"
+            >
+              <SheetHeader>
+                <SheetTitle className="flex items-center gap-2.5 text-white">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A6E22E] text-[#003B2F]">
+                    <ShoppingBasket className="h-5 w-5" strokeWidth={2.4} />
+                  </span>
+                  Green<span className="-ml-2.5 text-[#A6E22E]">Basket</span>
+                </SheetTitle>
+              </SheetHeader>
+
+              <nav className="mt-6 space-y-1 px-1">
+                {links.map((link) => (
+                  <SheetClose
+                    key={link.href}
+                    render={
+                      <Link
+                        href={link.href}
+                        className={`block rounded-xl px-4 py-2.5 font-medium ${
+                          isActive(link.href)
+                            ? "bg-white/10 text-[#A6E22E]"
+                            : "text-white/85 hover:bg-white/5"
+                        }`}
+                      />
+                    }
+                  >
+                    {link.label}
+                  </SheetClose>
+                ))}
+              </nav>
+
+              <Separator className="my-5 bg-white/15" />
+
+              {user ? (
+                <div className="flex items-center gap-3 px-1">
+                  <Avatar className="h-10 w-10 ring-2 ring-[#A6E22E]">
+                    <AvatarImage src={user.avatar} alt={user.name} />
+                    <AvatarFallback className="bg-[#A6E22E] font-bold text-[#003B2F]">
+                      {user.name.charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="leading-tight">
+                    <p className="font-semibold">{user.name}</p>
+                    <p className="text-xs text-[#A6E22E]">{user.role}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex gap-3 px-1">
+                  <Button
+                    nativeButton={false}
+                    variant="outline"
+                    className="flex-1 rounded-full border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                    render={<Link href="/login" />}
+                  >
+                    Login
+                  </Button>
+                  <Button
+                    nativeButton={false}
+                    className="flex-1 rounded-full bg-[#A6E22E] font-semibold text-[#003B2F] hover:bg-[#95cf24]"
+                    render={<Link href="/register" />}
+                  >
+                    Register
+                  </Button>
+                </div>
+              )}
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+    </header>
+  );
+}
