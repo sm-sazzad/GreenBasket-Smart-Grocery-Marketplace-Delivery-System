@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
+import { Toaster } from "sonner";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -31,6 +32,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         className="min-h-full flex flex-col font-sans"
       >
         {children}
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            style: {
+              background: "#003B2F",
+              color: "#FAF7F0",
+              border: "1px solid rgba(166, 226, 46, 0.35)",
+              borderRadius: "16px",
+              boxShadow: "0 18px 40px rgba(0, 59, 47, 0.28)",
+              fontFamily: "var(--font-sans)",
+            },
+            classNames: {
+              success: "!border-[#A6E22E] [&_[data-icon]]:!text-[#A6E22E]",
+              error: "!border-red-400/60 [&_[data-icon]]:!text-red-400",
+              description: "!text-white/75",
+            },
+          }}
+        />
       </body>
     </html>
   );

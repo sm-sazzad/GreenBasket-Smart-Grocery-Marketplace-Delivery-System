@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 import {
   ShoppingBasket,
   Mail,
@@ -10,98 +12,87 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
-  Leaf,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import AuthVisualPanel from "@/components/AuthVisualPanel";
+import { signIn } from "@/lib/auth-client";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
-  const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-    setInfo("");
+    setLoading(true);
 
-    if (!email.trim() || !password) {
-      setError("Please enter both your email and password.");
+    const { error } = await signIn.email({
+      email: email.trim(),
+      password,
+    });
+
+    setLoading(false);
+
+    if (error) {
+      toast.error(error.message || "Invalid email or password.");
       return;
     }
 
+    toast.success("Welcome back to GreenBasket!");
+    router.push("/");
+    router.refresh();
+  };
+
+  const handleGoogleLogin = async () => {
     setLoading(true);
-    setTimeout(() => {
+    const { error } = await signIn.social({
+      provider: "google",
+      callbackURL: "/",
+    });
+
+    if (error) {
       setLoading(false);
-      setInfo("Login UI ready — connect your auth API endpoint next.");
-    }, 500);
+      toast.error(error.message || "Google login failed.");
+    }
   };
 
   const handleForgotPassword = () => {
-    setError("");
     if (!email.trim()) {
-      setError("Enter your email first to receive a password reset link.");
+      toast.error("Please enter your email address first.");
       return;
     }
-    setInfo(`Password reset link will be sent to ${email} once connected.`);
+    toast.info(`Password reset is not enabled yet for ${email.trim()}.`);
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF7F0] text-[#003B2F] lg:grid lg:grid-cols-12">
-      {/* Left dark green visual panel (Figma split-screen) */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-[#003B2F] p-10 text-white lg:col-span-5 lg:flex">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#A6E22E]/15 blur-[90px]" />
+    <div className="min-h-screen bg-[#FAF7F0] text-[#003B2F] lg:grid lg:h-screen lg:grid-cols-2">
+      {/* Left 50%: Dark green visual panel */}
+      <AuthVisualPanel
+        eyebrow="100% FRESH DAILY"
+        headline="Welcome back to"
+        description="Sign in to track your live deliveries, manage your basket, and get farm-fresh groceries from trusted local stores."
+        image="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1000&auto=format&fit=crop"
+        imageAlt="Fresh groceries"
+        floatingLabel="Delivery"
+        floatingValue="Under 2 hrs"
+        quote="Vegetables always arrive crisp and on time. Weekly shopping takes 5 minutes now."
+        quoteAuthor="Nusrat J. · Dhaka"
+      />
 
-        <div className="relative z-10">
-          <Link href="/" className="inline-flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A6E22E] text-[#003B2F]">
-              <ShoppingBasket className="h-5 w-5" strokeWidth={2.4} />
-            </span>
-            <span className="text-xl font-extrabold tracking-tight">
-              Green<span className="text-[#A6E22E]">Basket</span>
-            </span>
-          </Link>
-
-          <div className="mt-14">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#A6E22E]/35 bg-white/5 px-3.5 py-1 text-xs font-bold tracking-[0.18em] text-[#A6E22E]">
-              <Leaf className="h-3.5 w-3.5" />
-              100% FRESH DAILY
-            </span>
-            <h1 className="mt-5 text-6xl font-black tracking-tight text-[#A6E22E] xl:text-7xl">
-              FRESH
-            </h1>
-            <p className="mt-3 max-w-sm text-base leading-relaxed text-white/75">
-              Welcome back! Sign in to track your orders, manage your basket,
-              and get farm-fresh groceries in 2 hours.
-            </p>
-          </div>
-        </div>
-
-        <div className="relative z-10 mt-8 overflow-hidden rounded-3xl ring-1 ring-white/15">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="https://images.unsplash.com/photo-1542838132-92c53300491e?q=80&w=1000&auto=format&fit=crop"
-            alt="Fresh groceries"
-            className="h-64 w-full object-cover"
-          />
-        </div>
-      </div>
-
-      {/* Right form panel */}
-      <div className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-8 lg:col-span-7">
+      {/* Right 50%: Cardless clean editorial form */}
+      <div className="flex min-h-screen items-center justify-center px-6 py-10 sm:px-12 lg:min-h-0">
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="w-full max-w-md rounded-3xl border border-[#003B2F]/10 bg-white p-7 shadow-[0_20px_60px_rgba(0,59,47,0.08)] sm:p-9"
+          className="w-full max-w-[440px]"
         >
-          {/* Mobile logo */}
           <Link
             href="/"
-            className="mb-6 inline-flex items-center gap-2 lg:hidden"
+            className="mb-8 inline-flex items-center gap-2 lg:hidden"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A6E22E] text-[#003B2F]">
               <ShoppingBasket className="h-5 w-5" strokeWidth={2.4} />
@@ -111,51 +102,43 @@ export default function LoginPage() {
             </span>
           </Link>
 
-          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            Sign in to GreenBasket
+          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#2FA84F]">
+            SIGN IN
+          </p>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
+            Welcome back
           </h2>
-          <p className="mt-1.5 text-sm text-[#003B2F]/65">
-            Enter your credentials to access your account.
+          <p className="mt-2 text-sm text-[#003B2F]/65">
+            Enter your credentials to access your GreenBasket account.
           </p>
 
-          {error && (
-            <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
-              {error}
-            </div>
-          )}
-          {info && (
-            <div className="mt-5 rounded-2xl border border-[#2FA84F]/30 bg-[#A6E22E]/15 px-4 py-3 text-xs font-semibold text-[#003B2F]">
-              {info}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleLogin} className="mt-7 space-y-5">
             <div>
               <label
                 htmlFor="login-email"
-                className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#003B2F]/70"
+                className="mb-2 block text-xs font-bold uppercase tracking-wider text-[#003B2F]/75"
               >
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#003B2F]/45" />
+                <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#003B2F]/45" />
                 <Input
                   id="login-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="h-11 rounded-xl border-[#003B2F]/15 bg-[#FAF7F0]/50 pl-10 text-sm focus-visible:ring-[#2FA84F]"
+                  className="h-12 rounded-2xl border-[#003B2F]/15 bg-white pl-11 text-sm shadow-[0_2px_10px_rgba(0,59,47,0.03)] focus-visible:ring-[#2FA84F]"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <div className="mb-1.5 flex items-center justify-between">
+              <div className="mb-2 flex items-center justify-between">
                 <label
                   htmlFor="login-password"
-                  className="text-xs font-bold uppercase tracking-wider text-[#003B2F]/70"
+                  className="text-xs font-bold uppercase tracking-wider text-[#003B2F]/75"
                 >
                   Password
                 </label>
@@ -168,21 +151,21 @@ export default function LoginPage() {
                 </button>
               </div>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#003B2F]/45" />
+                <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#003B2F]/45" />
                 <Input
                   id="login-password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="h-11 rounded-xl border-[#003B2F]/15 bg-[#FAF7F0]/50 pl-10 pr-10 text-sm focus-visible:ring-[#2FA84F]"
+                  className="h-12 rounded-2xl border-[#003B2F]/15 bg-white pl-11 pr-11 text-sm shadow-[0_2px_10px_rgba(0,59,47,0.03)] focus-visible:ring-[#2FA84F]"
                   required
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword((s) => !s)}
+                  onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#003B2F]/50 hover:text-[#003B2F]"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[#003B2F]/50 hover:text-[#003B2F]"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -196,28 +179,27 @@ export default function LoginPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="mt-2 h-11 w-full rounded-full bg-[#A6E22E] text-sm font-bold text-[#003B2F] shadow-[0_10px_25px_rgba(166,226,46,0.3)] hover:bg-[#95cf24]"
+              className="mt-2 h-12 w-full rounded-full bg-[#A6E22E] text-sm font-bold text-[#003B2F] shadow-[0_12px_30px_rgba(166,226,46,0.35)] transition hover:bg-[#95cf24]"
             >
               {loading ? "Signing in..." : "Login"}
               {!loading && <ArrowRight className="ml-1.5 h-4 w-4" />}
             </Button>
           </form>
 
-          <div className="my-6 flex items-center gap-3">
-            <span className="h-px flex-1 bg-[#003B2F]/10" />
+          <div className="my-7 flex items-center gap-3">
+            <span className="h-px flex-1 bg-[#003B2F]/12" />
             <span className="text-xs font-medium text-[#003B2F]/50">
               or continue with
             </span>
-            <span className="h-px flex-1 bg-[#003B2F]/10" />
+            <span className="h-px flex-1 bg-[#003B2F]/12" />
           </div>
 
           <Button
             type="button"
             variant="outline"
-            onClick={() =>
-              setInfo("Google Social Login will connect with BetterAuth.")
-            }
-            className="h-11 w-full rounded-full border-[#003B2F]/15 bg-white font-semibold text-[#003B2F] hover:bg-[#FAF7F0]"
+            disabled={loading}
+            onClick={handleGoogleLogin}
+            className="h-12 w-full rounded-full border-[#003B2F]/15 bg-white font-semibold text-[#003B2F] shadow-[0_2px_10px_rgba(0,59,47,0.03)] hover:bg-[#003B2F]/5"
           >
             <svg viewBox="0 0 24 24" className="mr-2 h-4 w-4" aria-hidden="true">
               <path
@@ -228,7 +210,7 @@ export default function LoginPage() {
             Continue with Google
           </Button>
 
-          <p className="mt-6 text-center text-sm text-[#003B2F]/70">
+          <p className="mt-7 text-center text-sm text-[#003B2F]/70">
             Don&apos;t have an account?{" "}
             <Link
               href="/register"

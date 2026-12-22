@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { signOut, useSession } from "@/lib/auth-client";
 import { motion } from "framer-motion";
 import {
   ShoppingBasket,
@@ -41,13 +43,12 @@ type NavbarUser = {
   avatar?: string;
 } | null;
 
-const links = [
+const baseLinks = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
   { label: "Stores", href: "/stores" },
   { label: "Deals", href: "/deals" },
   { label: "About", href: "/about" },
-  { label: "Dashboard", href: "/dashboard" },
 ];
 
 export default function Navbar({
@@ -60,7 +61,33 @@ export default function Navbar({
   onLogout?: () => void;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session } = useSession();
   const [sheetOpen, setSheetOpen] = useState(false);
+
+  const activeUser: NavbarUser = session?.user
+    ? {
+        name: session.user.name,
+        role:
+          (session.user as { role?: string }).role || "Normal User",
+        avatar: session.user.image || undefined,
+      }
+    : user;
+
+  const links = activeUser
+    ? [...baseLinks, { label: "Dashboard", href: "/dashboard" }]
+    : baseLinks;
+
+  const handleLogout = async () => {
+    if (onLogout) {
+      onLogout();
+    } else {
+      await signOut();
+      toast.success("Logged out successfully.");
+      router.push("/");
+      router.refresh();
+    }
+  };
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname?.startsWith(href);
@@ -119,7 +146,7 @@ export default function Navbar({
             )}
           </Button>
 
-          {user ? (
+          {activeUser ? (
             /* Logged in: shadcn Avatar + DropdownMenu */
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -131,26 +158,26 @@ export default function Navbar({
                 }
               >
                 <Avatar className="h-9 w-9 ring-2 ring-[#A6E22E]">
-                  <AvatarImage src={user.avatar} alt={user.name} />
+                  <AvatarImage src={activeUser.avatar} alt={activeUser.name} />
                   <AvatarFallback className="bg-[#A6E22E] font-bold text-[#003B2F]">
-                    {user.name.charAt(0).toUpperCase()}
+                    {activeUser.name.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <span className="hidden text-left leading-tight md:block">
                   <span className="block text-sm font-semibold">
-                    {user.name}
+                    {activeUser.name}
                   </span>
                   <span className="block text-xs text-[#A6E22E]">
-                    {user.role}
+                    {activeUser.role}
                   </span>
                 </span>
                 <ChevronDown className="h-4 w-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-2xl">
                 <DropdownMenuLabel>
-                  {user.name}
+                  {activeUser.name}
                   <span className="block text-xs font-normal text-muted-foreground">
-                    {user.role}
+                    {activeUser.role}
                   </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -164,7 +191,7 @@ export default function Navbar({
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onClick={onLogout}
+                  onClick={handleLogout}
                   className="text-red-600 focus:text-red-600"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
@@ -242,18 +269,34 @@ export default function Navbar({
 
               <Separator className="my-5 bg-white/15" />
 
-              {user ? (
-                <div className="flex items-center gap-3 px-1">
-                  <Avatar className="h-10 w-10 ring-2 ring-[#A6E22E]">
-                    <AvatarImage src={user.avatar} alt={user.name} />
-                    <AvatarFallback className="bg-[#A6E22E] font-bold text-[#003B2F]">
-                      {user.name.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="leading-tight">
-                    <p className="font-semibold">{user.name}</p>
-                    <p className="text-xs text-[#A6E22E]">{user.role}</p>
+              {activeUser ? (
+                <div className="flex items-center justify-between gap-3 px-1">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="h-10 w-10 ring-2 ring-[#A6E22E]">
+                      <AvatarImage
+                        src={activeUser.avatar}
+                        alt={activeUser.name}
+                      />
+                      <AvatarFallback className="bg-[#A6E22E] font-bold text-[#003B2F]">
+                        {activeUser.name.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="leading-tight">
+                      <p className="font-semibold">{activeUser.name}</p>
+                      <p className="text-xs text-[#A6E22E]">
+                        {activeUser.role}
+                      </p>
+                    </div>
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleLogout}
+                    aria-label="Logout"
+                    className="rounded-full text-red-400 hover:bg-white/10 hover:text-red-300"
+                  >
+                    <LogOut className="h-4 w-4" />
+                  </Button>
                 </div>
               ) : (
                 <div className="flex gap-3 px-1">
