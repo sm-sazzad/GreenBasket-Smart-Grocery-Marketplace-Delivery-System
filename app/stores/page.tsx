@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Store, ArrowRight, PackageOpen } from "lucide-react";
+import { motion } from "framer-motion";
+import { Store, ArrowRight, PackageOpen, BadgeCheck } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,7 +14,6 @@ import { API_URL } from "@/lib/api";
 type StoreItem = {
   _id: string;
   totalProducts: number;
-  image: string;
   categories: string[];
 };
 
@@ -61,7 +61,7 @@ export default function StoresPage() {
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <div
                   key={n}
-                  className="h-80 animate-pulse rounded-3xl bg-[#003B2F]/10"
+                  className="h-72 animate-pulse rounded-3xl bg-[#003B2F]/10"
                 />
               ))}
             </div>
@@ -79,53 +79,81 @@ export default function StoresPage() {
             </Card>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {stores.map((store) => (
-                <Card
+              {stores.map((store, i) => (
+                <motion.div
                   key={store._id}
-                  className="group flex h-full flex-col gap-0 overflow-hidden rounded-3xl border-[#003B2F]/10 bg-white py-0 shadow-sm transition hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(0,59,47,0.1)]"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: i * 0.05 }}
+                  whileHover={{ y: -6 }}
                 >
-                  <div className="relative h-52 overflow-hidden">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={store.image}
-                      alt={store._id}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <span className="absolute right-4 top-4 rounded-full bg-[#003B2F]/85 px-3 py-1 text-xs font-bold text-[#A6E22E] backdrop-blur-md">
-                      {store.totalProducts}{" "}
-                      {store.totalProducts === 1 ? "Product" : "Products"}
-                    </span>
-                  </div>
+                  <Card className="group flex h-full flex-col gap-0 overflow-hidden rounded-3xl border-[#003B2F]/10 bg-white py-0 shadow-sm transition-shadow duration-300 hover:shadow-[0_20px_45px_rgba(0,59,47,0.1)]">
+                    {/* Branded Store Header Banner */}
+                    <div className="relative flex h-36 flex-col justify-between overflow-hidden bg-[#003B2F] p-5 text-white">
+                      <div
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 opacity-[0.08]"
+                        style={{
+                          backgroundImage:
+                            "radial-gradient(rgba(255,255,255,0.7) 1px, transparent 1px)",
+                          backgroundSize: "18px 18px",
+                        }}
+                      />
+                      <div
+                        aria-hidden
+                        className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#A6E22E]/20 blur-2xl"
+                      />
 
-                  <CardContent className="flex flex-1 flex-col justify-between p-6">
-                    <div>
-                      <h3 className="text-xl font-bold">{store._id}</h3>
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {store.categories.map((cat) => (
-                          <span
-                            key={cat}
-                            className="rounded-full bg-[#FAF7F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#003B2F]/75"
-                          >
-                            {cat}
-                          </span>
-                        ))}
+                      <div className="relative z-10 flex items-start justify-between gap-3">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#A6E22E] text-lg font-black text-[#003B2F] shadow-sm">
+                          {store._id.charAt(0).toUpperCase()}
+                        </span>
+                        <span className="rounded-full border border-[#A6E22E]/40 bg-white/10 px-3 py-1 text-xs font-bold text-[#A6E22E] backdrop-blur-md">
+                          {store.totalProducts}{" "}
+                          {store.totalProducts === 1 ? "Product" : "Products"}
+                        </span>
+                      </div>
+
+                      <div className="relative z-10 flex items-center gap-1.5">
+                        <h3 className="truncate text-xl font-extrabold tracking-tight">
+                          {store._id}
+                        </h3>
+                        <BadgeCheck className="h-5 w-5 shrink-0 text-[#A6E22E]" />
                       </div>
                     </div>
 
-                    <Button
-                      nativeButton={false}
-                      className="mt-5 w-full rounded-full bg-[#003B2F] font-bold text-[#A6E22E] hover:bg-[#00503f]"
-                      render={
-                        <Link
-                          href={`/shop?search=${encodeURIComponent(store._id)}`}
-                        />
-                      }
-                    >
-                      Visit Store
-                      <ArrowRight className="ml-1.5 h-4 w-4" />
-                    </Button>
-                  </CardContent>
-                </Card>
+                    <CardContent className="flex flex-1 flex-col justify-between p-6">
+                      <div>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#2FA84F]">
+                          Available Categories
+                        </p>
+                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          {store.categories.map((cat) => (
+                            <span
+                              key={cat}
+                              className="rounded-full bg-[#FAF7F0] px-2.5 py-1 text-[11px] font-semibold text-[#003B2F]/80"
+                            >
+                              {cat}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <Button
+                        nativeButton={false}
+                        className="mt-6 w-full rounded-full bg-[#003B2F] font-bold text-[#A6E22E] hover:bg-[#00503f]"
+                        render={
+                          <Link
+                            href={`/shop?search=${encodeURIComponent(store._id)}`}
+                          />
+                        }
+                      >
+                        Visit Store
+                        <ArrowRight className="ml-1.5 h-4 w-4" />
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </motion.div>
               ))}
             </div>
           )}

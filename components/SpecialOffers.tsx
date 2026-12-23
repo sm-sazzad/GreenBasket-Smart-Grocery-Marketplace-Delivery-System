@@ -58,7 +58,7 @@ export default function SpecialOffers() {
             nativeButton={false}
             variant="outline"
             className="w-fit rounded-full border-white/25 bg-transparent text-white hover:border-[#A6E22E] hover:bg-transparent hover:text-[#A6E22E]"
-            render={<Link href="/shop" />}
+            render={<Link href="/deals" />}
           >
             View All Deals <ArrowRight className="ml-1.5 h-4 w-4" />
           </Button>

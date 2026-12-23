@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { Tag, Store, PackageOpen } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -95,7 +96,7 @@ export default function DealsPage() {
             </Card>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {deals.map((item) => {
+              {deals.map((item, i) => {
                 const discountPct =
                   item.discountPercent && item.discountPercent > 0
                     ? item.discountPercent
@@ -106,58 +107,65 @@ export default function DealsPage() {
                       : 0;
 
                 return (
-                  <Card
+                  <motion.div
                     key={item._id}
-                    className="group flex h-full flex-col gap-0 overflow-hidden rounded-3xl border-[#003B2F]/10 bg-white py-0 shadow-sm transition hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(0,59,47,0.1)]"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: i * 0.05 }}
+                    whileHover={{ y: -6 }}
                   >
-                    <div className="relative h-56 overflow-hidden">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <span className="absolute left-4 top-4 rounded-full bg-[#A6E22E] px-3 py-1 text-xs font-extrabold text-[#003B2F]">
-                        {discountPct}% OFF
-                      </span>
-                      {item.offerLabel && (
-                        <span className="absolute right-4 top-4 rounded-full bg-[#003B2F]/85 px-3 py-1 text-[11px] font-bold text-[#A6E22E] backdrop-blur-md">
-                          {item.offerLabel}
+                    <Card className="group flex h-full flex-col gap-0 overflow-hidden rounded-3xl border-[#003B2F]/10 bg-white py-0 shadow-sm transition-shadow duration-300 hover:shadow-[0_20px_45px_rgba(0,59,47,0.1)]">
+                      <div className="relative h-56 overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <span className="absolute left-4 top-4 rounded-full bg-[#A6E22E] px-3 py-1 text-xs font-extrabold text-[#003B2F]">
+                          {discountPct}% OFF
                         </span>
-                      )}
-                    </div>
-
-                    <CardContent className="flex flex-1 flex-col justify-between p-6">
-                      <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-[#2FA84F]">
-                          {item.category}
-                        </p>
-                        <h3 className="mt-1 text-xl font-bold">{item.name}</h3>
-                        <p className="mt-1 flex items-center gap-1.5 text-xs text-[#003B2F]/60">
-                          <Store className="h-3.5 w-3.5" />
-                          {item.storeName} · {item.unit}
-                        </p>
+                        {item.offerLabel && (
+                          <span className="absolute right-4 top-4 rounded-full bg-[#003B2F]/85 px-3 py-1 text-[11px] font-bold text-[#A6E22E] backdrop-blur-md">
+                            {item.offerLabel}
+                          </span>
+                        )}
                       </div>
 
-                      <div className="mt-5 flex items-center justify-between gap-4">
-                        <div className="flex items-baseline gap-2.5">
-                          <span className="text-2xl font-extrabold text-[#003B2F]">
-                            ৳{item.discountPrice ?? item.price}
-                          </span>
-                          <span className="text-sm font-medium text-[#003B2F]/45 line-through">
-                            ৳{item.price}
-                          </span>
+                      <CardContent className="flex flex-1 flex-col justify-between p-6">
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-wider text-[#2FA84F]">
+                            {item.category}
+                          </p>
+                          <h3 className="mt-1 text-xl font-bold">
+                            {item.name}
+                          </h3>
+                          <p className="mt-1 flex items-center gap-1.5 text-xs text-[#003B2F]/60">
+                            <Store className="h-3.5 w-3.5" />
+                            {item.storeName} · {item.unit}
+                          </p>
                         </div>
-                        <Button
-                          nativeButton={false}
-                          className="rounded-full bg-[#003B2F] px-5 font-bold text-[#A6E22E] hover:bg-[#00503f]"
-                          render={<Link href={`/products/${item._id}`} />}
-                        >
-                          Shop Now
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
+
+                        <div className="mt-5 flex items-center justify-between gap-4">
+                          <div className="flex items-baseline gap-2.5">
+                            <span className="text-2xl font-extrabold text-[#003B2F]">
+                              ৳{item.discountPrice ?? item.price}
+                            </span>
+                            <span className="text-sm font-medium text-[#003B2F]/45 line-through">
+                              ৳{item.price}
+                            </span>
+                          </div>
+                          <Button
+                            nativeButton={false}
+                            className="rounded-full bg-[#003B2F] px-5 font-bold text-[#A6E22E] hover:bg-[#00503f]"
+                            render={<Link href={`/products/${item._id}`} />}
+                          >
+                            Shop Now
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
                 );
               })}
             </div>
