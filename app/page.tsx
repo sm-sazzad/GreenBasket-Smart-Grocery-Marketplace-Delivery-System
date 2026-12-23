@@ -1,6 +1,7 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import ShopByCategory from "@/components/ShopByCategory";
+import FeaturedProducts from "@/components/FeaturedProducts";
 import SpecialOffers from "@/components/SpecialOffers";
 import WhyChooseUs from "@/components/WhyChooseUs";
 import AdditionalSections from "@/components/AdditionalSections";
@@ -13,7 +14,7 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
         <ShopByCategory />
-        {/* Tonight's finest picks (Featured Products) will be added after API is ready */}
+        <FeaturedProducts />
         <SpecialOffers />
         <WhyChooseUs />
         <AdditionalSections />

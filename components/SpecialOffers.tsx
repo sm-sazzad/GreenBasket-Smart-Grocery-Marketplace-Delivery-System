@@ -1,43 +1,37 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { API_URL } from "@/lib/api";
 
-const offers = [
-  {
-    name: "Organic Honeycrisp Apples",
-    unit: "1 kg pack",
-    originalPrice: "৳420",
-    discountedPrice: "৳315",
-    discount: "25% OFF",
-    image:
-      "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?q=80&w=600&auto=format&fit=crop",
-  },
-  {
-    name: "Farm Fresh Avocado Trio",
-    unit: "3 pcs pack",
-    originalPrice: "৳650",
-    discountedPrice: "৳480",
-    discount: "26% OFF",
-    image:
-      "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?q=80&w=600&auto=format&fit=crop",
-  },
-  {
-    name: "Artisan Sourdough & Eggs Bundle",
-    unit: "1 loaf + 12 eggs",
-    originalPrice: "৳520",
-    discountedPrice: "৳390",
-    discount: "25% OFF",
-    image:
-      "https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=600&auto=format&fit=crop",
-  },
-];
+type OfferProduct = {
+  _id: string;
+  name: string;
+  unit: string;
+  price: number;
+  discountPrice?: number | null;
+  discountPercent?: number;
+  offerLabel?: string | null;
+  image: string;
+};
 
 export default function SpecialOffers() {
+  const [offers, setOffers] = useState<OfferProduct[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch(`${API_URL}/special-offers`)
+      .then((res) => res.json())
+      .then((data) => setOffers(Array.isArray(data) ? data.slice(0, 3) : []))
+      .catch(() => setOffers([]))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <section className="bg-[#003B2F] py-20 text-white">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
@@ -64,64 +58,95 @@ export default function SpecialOffers() {
             nativeButton={false}
             variant="outline"
             className="w-fit rounded-full border-white/25 bg-transparent text-white hover:border-[#A6E22E] hover:bg-transparent hover:text-[#A6E22E]"
-            render={<Link href="/deals" />}
+            render={<Link href="/shop" />}
           >
             View All Deals <ArrowRight className="ml-1.5 h-4 w-4" />
           </Button>
         </motion.div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {offers.map((item, i) => (
-            <motion.div
-              key={item.name}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: i * 0.1 }}
-              whileHover={{ y: -6 }}
-            >
-              <Card className="group flex h-full flex-col overflow-hidden rounded-3xl border-white/15 bg-white/5 text-white backdrop-blur-md transition-colors hover:border-[#A6E22E]/40">
-                <div className="relative h-56 overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <span className="absolute left-4 top-4 rounded-full bg-[#A6E22E] px-3 py-1 text-xs font-extrabold text-[#003B2F]">
-                    {item.discount}
-                  </span>
-                </div>
-                <CardContent className="flex flex-1 flex-col justify-between p-6">
-                  <div>
-                    <p className="text-xs font-medium text-white/60">
-                      {item.unit}
-                    </p>
-                    <h3 className="mt-1 text-xl font-bold">{item.name}</h3>
-                  </div>
+        {loading ? (
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="h-80 animate-pulse rounded-3xl bg-white/10"
+              />
+            ))}
+          </div>
+        ) : offers.length === 0 ? (
+          <p className="mt-10 text-sm text-white/65">
+            No active discount offers right now.
+          </p>
+        ) : (
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {offers.map((item, i) => {
+              const discountPct =
+                item.discountPercent && item.discountPercent > 0
+                  ? item.discountPercent
+                  : item.discountPrice
+                    ? Math.round(
+                        ((item.price - item.discountPrice) / item.price) * 100
+                      )
+                    : 0;
 
-                  <div className="mt-5 flex items-center justify-between gap-4">
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="text-2xl font-extrabold text-[#A6E22E]">
-                        {item.discountedPrice}
+              return (
+                <motion.div
+                  key={item._id}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45, delay: i * 0.1 }}
+                  whileHover={{ y: -6 }}
+                >
+                  <Card className="group flex h-full flex-col gap-0 overflow-hidden rounded-3xl border-white/15 bg-white/5 py-0 text-white backdrop-blur-md transition-colors hover:border-[#A6E22E]/40">
+                    <div className="relative h-56 overflow-hidden">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <span className="absolute left-4 top-4 rounded-full bg-[#A6E22E] px-3 py-1 text-xs font-extrabold text-[#003B2F]">
+                        {discountPct}% OFF
                       </span>
-                      <span className="text-sm font-medium text-white/45 line-through">
-                        {item.originalPrice}
-                      </span>
+                      {item.offerLabel && (
+                        <span className="absolute right-4 top-4 rounded-full bg-[#003B2F]/85 px-3 py-1 text-[11px] font-bold text-[#A6E22E] backdrop-blur-md">
+                          {item.offerLabel}
+                        </span>
+                      )}
                     </div>
-                    <Button
-                      nativeButton={false}
-                      className="rounded-full bg-[#A6E22E] px-5 font-bold text-[#003B2F] hover:bg-[#95cf24]"
-                      render={<Link href="/shop" />}
-                    >
-                      Shop Now
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
+                    <CardContent className="flex flex-1 flex-col justify-between p-6">
+                      <div>
+                        <p className="text-xs font-medium text-white/60">
+                          {item.unit}
+                        </p>
+                        <h3 className="mt-1 text-xl font-bold">{item.name}</h3>
+                      </div>
+
+                      <div className="mt-5 flex items-center justify-between gap-4">
+                        <div className="flex items-baseline gap-2.5">
+                          <span className="text-2xl font-extrabold text-[#A6E22E]">
+                            ৳{item.discountPrice ?? item.price}
+                          </span>
+                          <span className="text-sm font-medium text-white/45 line-through">
+                            ৳{item.price}
+                          </span>
+                        </div>
+                        <Button
+                          nativeButton={false}
+                          className="rounded-full bg-[#A6E22E] px-5 font-bold text-[#003B2F] hover:bg-[#95cf24]"
+                          render={<Link href={`/products/${item._id}`} />}
+                        >
+                          Shop Now
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );
