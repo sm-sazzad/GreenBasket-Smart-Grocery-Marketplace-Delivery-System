@@ -534,7 +534,7 @@ export default function Hero({
                 transition: { type: "spring", stiffness: 260, damping: 20 },
               }}
             >
-              <Card className="overflow-hidden rounded-3xl border border-white/20 border-t-white/40 bg-white/10 text-white shadow-[0_25px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-shadow duration-300 hover:shadow-[0_25px_65px_rgba(166,226,46,0.2)]">
+              <Card className="gap-0 overflow-hidden rounded-3xl border border-white/20 border-t-white/40 bg-white/10 py-0 text-white shadow-[0_25px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-shadow duration-300 hover:shadow-[0_25px_65px_rgba(166,226,46,0.2)]">
                 <div className="relative">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img

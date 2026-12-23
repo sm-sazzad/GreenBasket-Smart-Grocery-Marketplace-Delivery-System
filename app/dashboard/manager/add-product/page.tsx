@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Upload, Loader2, PlusCircle, Tag } from "lucide-react";
@@ -11,23 +11,19 @@ import { useSession } from "@/lib/auth-client";
 import { uploadImage } from "@/lib/upload-image";
 import { API_URL } from "@/lib/api";
 
-const categories = [
-  "Fresh Fruits",
-  "Organic Veggies",
-  "Dairy & Eggs",
-  "Rice & Pantry",
-  "Bakery",
-  "Beverages",
-  "Meat & Fish",
-  "Snacks",
-];
+type Category = {
+  _id: string;
+  name: string;
+  slug: string;
+};
 
 export default function AddProductPage() {
   const router = useRouter();
   const { data: session } = useSession();
 
+  const [categories, setCategories] = useState<Category[]>([]);
   const [name, setName] = useState("");
-  const [category, setCategory] = useState(categories[0]);
+  const [category, setCategory] = useState("");
   const [storeName, setStoreName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
@@ -43,6 +39,19 @@ export default function AddProductPage() {
   const [image, setImage] = useState("");
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  // Load categories dynamically from MongoDB
+  useEffect(() => {
+    fetch(`${API_URL}/categories`)
+      .then((res) => res.json())
+      .then((data: Category[]) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setCategories(data);
+          setCategory(data[0].name);
+        }
+      })
+      .catch(() => toast.error("Failed to load categories."));
+  }, []);
 
   // Auto-calculate discount percentage from price & discountPrice
   const priceNum = Number(price);
@@ -236,12 +245,17 @@ export default function AddProductPage() {
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="h-11 w-full rounded-xl border border-[#003B2F]/15 bg-[#FAF7F0]/40 px-3 text-sm outline-none focus:ring-2 focus:ring-[#2FA84F]"
+                  required
                 >
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
+                  {categories.length === 0 ? (
+                    <option value="">Loading categories...</option>
+                  ) : (
+                    categories.map((cat) => (
+                      <option key={cat._id} value={cat.name}>
+                        {cat.name}
+                      </option>
+                    ))
+                  )}
                 </select>
               </div>
 

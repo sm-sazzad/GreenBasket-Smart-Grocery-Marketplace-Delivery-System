@@ -32,25 +32,29 @@ type Product = {
   image: string;
 };
 
-const categories = [
-  "Fresh Fruits",
-  "Organic Veggies",
-  "Dairy & Eggs",
-  "Rice & Pantry",
-  "Bakery",
-  "Beverages",
-  "Meat & Fish",
-  "Snacks",
-];
+type Category = {
+  _id: string;
+  name: string;
+  slug: string;
+};
 
 export default function MyStorePage() {
   const { data: session } = useSession();
+  const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Product | null>(null);
   const [saving, setSaving] = useState(false);
 
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // Load categories dynamically from MongoDB
+  useEffect(() => {
+    fetch(`${API_URL}/categories`)
+      .then((res) => res.json())
+      .then((data) => setCategories(Array.isArray(data) ? data : []))
+      .catch(() => setCategories([]));
+  }, []);
 
   useEffect(() => {
     const email = session?.user?.email;
@@ -194,7 +198,7 @@ export default function MyStorePage() {
             return (
               <Card
                 key={product._id}
-                className="flex flex-col overflow-hidden rounded-3xl border-[#003B2F]/10 bg-white shadow-sm"
+                className="flex flex-col gap-0 overflow-hidden rounded-3xl border-[#003B2F]/10 bg-white py-0 shadow-sm"
               >
                 <div className="relative h-44 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -304,8 +308,8 @@ export default function MyStorePage() {
                     className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
                   >
                     {categories.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
+                      <option key={cat._id} value={cat.name}>
+                        {cat.name}
                       </option>
                     ))}
                   </select>

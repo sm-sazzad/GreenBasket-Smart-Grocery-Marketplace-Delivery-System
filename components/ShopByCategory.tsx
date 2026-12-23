@@ -68,7 +68,7 @@ export default function ShopByCategory() {
                 whileHover={{ y: -6 }}
               >
                 <Link href={`/shop?category=${encodeURIComponent(cat.name)}`}>
-                  <Card className="group h-full overflow-hidden rounded-3xl border-[#003B2F]/10 bg-white shadow-sm transition-shadow duration-300 hover:shadow-[0_20px_45px_rgba(0,59,47,0.1)]">
+                  <Card className="group h-full gap-0 overflow-hidden rounded-3xl border-[#003B2F]/10 bg-white py-0 shadow-sm transition-shadow duration-300 hover:shadow-[0_20px_45px_rgba(0,59,47,0.1)]">
                     <div className="relative h-48 overflow-hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
