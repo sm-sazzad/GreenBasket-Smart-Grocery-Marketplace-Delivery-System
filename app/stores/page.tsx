@@ -144,7 +144,7 @@ export default function StoresPage() {
                         className="mt-6 w-full rounded-full bg-[#003B2F] font-bold text-[#A6E22E] hover:bg-[#00503f]"
                         render={
                           <Link
-                            href={`/shop?search=${encodeURIComponent(store._id)}`}
+                            href={`/stores/${encodeURIComponent(store._id)}`}
                           />
                         }
                       >
