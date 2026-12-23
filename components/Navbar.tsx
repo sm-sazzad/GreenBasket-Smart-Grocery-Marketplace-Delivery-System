@@ -12,6 +12,7 @@ import {
   ChevronDown,
   LayoutDashboard,
   ClipboardList,
+  User,
   LogOut,
 } from "lucide-react";
 
@@ -22,6 +23,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -174,20 +176,26 @@ export default function Navbar({
                 <ChevronDown className="h-4 w-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-2xl">
-                <DropdownMenuLabel>
-                  {activeUser.name}
-                  <span className="block text-xs font-normal text-muted-foreground">
-                    {activeUser.role}
-                  </span>
-                </DropdownMenuLabel>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>
+                    {activeUser.name}
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      {activeUser.role}
+                    </span>
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem render={<Link href="/dashboard" />}>
                   <LayoutDashboard className="mr-2 h-4 w-4" />
-                  My Dashboard
+                  Dashboard
                 </DropdownMenuItem>
                 <DropdownMenuItem render={<Link href="/dashboard/my-orders" />}>
                   <ClipboardList className="mr-2 h-4 w-4" />
                   My Orders
+                </DropdownMenuItem>
+                <DropdownMenuItem render={<Link href="/dashboard/profile" />}>
+                  <User className="mr-2 h-4 w-4" />
+                  Profile
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
