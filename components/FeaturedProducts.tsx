@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { toast } from "sonner";
 import { ArrowRight, ShoppingBasket, Store, Sparkles } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useCart } from "@/components/CartProvider";
 import { API_URL } from "@/lib/api";
 
 type Product = {
@@ -25,6 +25,7 @@ type Product = {
 };
 
 export default function FeaturedProducts() {
+  const { addToCart } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -35,10 +36,6 @@ export default function FeaturedProducts() {
       .catch(() => setProducts([]))
       .finally(() => setLoading(false));
   }, []);
-
-  const handleAddToCart = (name: string) => {
-    toast.success(`${name} added to your basket!`);
-  };
 
   return (
     <section className="bg-white py-20 text-[#003B2F]">
@@ -166,7 +163,7 @@ export default function FeaturedProducts() {
                         <Button
                           size="sm"
                           disabled={outOfStock}
-                          onClick={() => handleAddToCart(product.name)}
+                          onClick={() => addToCart(product)}
                           className="mt-3 w-full rounded-full bg-[#003B2F] font-bold text-[#A6E22E] hover:bg-[#00503f]"
                         >
                           <ShoppingBasket className="mr-1.5 h-4 w-4" />

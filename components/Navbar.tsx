@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { signOut, useSession } from "@/lib/auth-client";
+import { useCart } from "@/components/CartProvider";
 import { motion } from "framer-motion";
 import {
   ShoppingBasket,
@@ -55,7 +56,7 @@ const baseLinks = [
 
 export default function Navbar({
   user = null,
-  cartCount = 0,
+  cartCount,
   onLogout,
 }: {
   user?: NavbarUser;
@@ -65,7 +66,10 @@ export default function Navbar({
   const pathname = usePathname();
   const router = useRouter();
   const { data: session } = useSession();
+  const { cartCount: liveCartCount } = useCart();
   const [sheetOpen, setSheetOpen] = useState(false);
+
+  const displayCartCount = cartCount ?? liveCartCount;
 
   const activeUser: NavbarUser = session?.user
     ? {
@@ -141,9 +145,9 @@ export default function Navbar({
           >
             <ShoppingBasket className="h-4 w-4" />
             <span className="hidden sm:inline">Basket</span>
-            {cartCount > 0 && (
+            {displayCartCount > 0 && (
               <Badge className="absolute -right-2 -top-2 h-5 min-w-5 justify-center rounded-full border-0 bg-red-500 px-1 text-[11px] font-bold text-white hover:bg-red-500">
-                {cartCount}
+                {displayCartCount}
               </Badge>
             )}
           </Button>

@@ -19,6 +19,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { useCart } from "@/components/CartProvider";
 import { API_URL } from "@/lib/api";
 
 type Product = {
@@ -42,6 +43,7 @@ type Category = {
 
 function ShopContent() {
   const searchParams = useSearchParams();
+  const { addToCart } = useCart();
   const initialSearch = searchParams.get("search") || "";
   const initialCategory = searchParams.get("category") || "All";
 
@@ -316,11 +318,7 @@ function ShopContent() {
                               <Button
                                 size="sm"
                                 disabled={outOfStock}
-                                onClick={() =>
-                                  toast.success(
-                                    `${product.name} added to basket!`
-                                  )
-                                }
+                                onClick={() => addToCart(product)}
                                 className="rounded-full bg-[#003B2F] font-bold text-[#A6E22E] hover:bg-[#00503f]"
                               >
                                 <ShoppingBasket className="mr-1 h-3.5 w-3.5" />

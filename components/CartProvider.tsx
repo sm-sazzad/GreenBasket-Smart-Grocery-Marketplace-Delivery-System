@@ -1,0 +1,179 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { useSession } from "@/lib/auth-client";
+import { API_URL } from "@/lib/api";
+
+export type CartItem = {
+  _id: string;
+  userEmail: string;
+  productId: string;
+  name: string;
+  image: string;
+  storeName: string;
+  unit: string;
+  price: number;
+  quantity: number;
+  managerEmail?: string;
+};
+
+type AddToCartInput = {
+  _id: string;
+  name: string;
+  image: string;
+  storeName: string;
+  unit: string;
+  price: number;
+  discountPrice?: number | null;
+  managerEmail?: string;
+};
+
+type CartContextType = {
+  cartItems: CartItem[];
+  cartCount: number;
+  loading: boolean;
+  addToCart: (product: AddToCartInput, quantity?: number) => Promise<void>;
+  updateQuantity: (id: string, quantity: number) => Promise<void>;
+  removeItem: (id: string) => Promise<void>;
+  clearCart: () => Promise<void>;
+  refreshCart: () => void;
+};
+
+const CartContext = createContext<CartContextType | null>(null);
+
+export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { data: session } = useSession();
+  const router = useRouter();
+  const userEmail = session?.user?.email;
+
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Load cart from MongoDB when user logs in
+  useEffect(() => {
+    if (!userEmail) {
+      return;
+    }
+
+    fetch(`${API_URL}/cart?email=${encodeURIComponent(userEmail)}`)
+      .then((res) => res.json())
+      .then((data) => setCartItems(Array.isArray(data) ? data : []))
+      .catch(() => setCartItems([]))
+      .finally(() => setLoading(false));
+  }, [userEmail, refreshKey]);
+
+  const visibleItems = userEmail ? cartItems : [];
+  const cartCount = visibleItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  const refreshCart = useCallback(() => {
+    setRefreshKey((k) => k + 1);
+  }, []);
+
+  const addToCart = async (product: AddToCartInput, quantity = 1) => {
+    if (!userEmail) {
+      toast.error("Please login first to add items to your basket.");
+      router.push("/login");
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/cart`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userEmail,
+          productId: product._id,
+          name: product.name,
+          image: product.image,
+          storeName: product.storeName,
+          unit: product.unit,
+          price: product.discountPrice ?? product.price,
+          quantity,
+          managerEmail: product.managerEmail || "",
+        }),
+      });
+
+      if (!res.ok) throw new Error("Failed to add to cart");
+
+      toast.success(`${product.name} added to your basket!`);
+      refreshCart();
+    } catch {
+      toast.error("Could not add item to basket.");
+    }
+  };
+
+  const updateQuantity = async (id: string, quantity: number) => {
+    if (quantity < 1) return;
+    try {
+      const res = await fetch(`${API_URL}/cart/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantity }),
+      });
+      if (!res.ok) throw new Error("Update failed");
+      refreshCart();
+    } catch {
+      toast.error("Failed to update quantity.");
+    }
+  };
+
+  const removeItem = async (id: string) => {
+    try {
+      const res = await fetch(`${API_URL}/cart/${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Delete failed");
+      toast.success("Item removed from basket.");
+      refreshCart();
+    } catch {
+      toast.error("Failed to remove item.");
+    }
+  };
+
+  const clearCart = async () => {
+    if (!userEmail) return;
+    try {
+      await fetch(
+        `${API_URL}/cart/clear/${encodeURIComponent(userEmail)}`,
+        { method: "DELETE" }
+      );
+      setCartItems([]);
+    } catch {
+      toast.error("Failed to clear basket.");
+    }
+  };
+
+  return (
+    <CartContext.Provider
+      value={{
+        cartItems: visibleItems,
+        cartCount,
+        loading,
+        addToCart,
+        updateQuantity,
+        removeItem,
+        clearCart,
+        refreshCart,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext);
+  if (!ctx) {
+    throw new Error("useCart must be used inside CartProvider");
+  }
+  return ctx;
+}
