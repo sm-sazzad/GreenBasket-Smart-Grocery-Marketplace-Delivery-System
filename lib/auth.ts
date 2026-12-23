@@ -4,7 +4,7 @@ import { nextCookies } from "better-auth/next-js";
 import { MongoClient } from "mongodb";
 
 const client = new MongoClient(process.env.MONGODB_URI!);
-const db = client.db();
+const db = client.db("greenbasket");
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
