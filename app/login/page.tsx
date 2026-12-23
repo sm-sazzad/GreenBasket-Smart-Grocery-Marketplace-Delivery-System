@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import {
@@ -18,8 +18,10 @@ import { Input } from "@/components/ui/input";
 import AuthVisualPanel from "@/components/AuthVisualPanel";
 import { signIn } from "@/lib/auth-client";
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") || "/";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -42,7 +44,7 @@ export default function LoginPage() {
     }
 
     toast.success("Welcome back to GreenBasket!");
-    router.push("/");
+    router.push(callbackUrl);
     router.refresh();
   };
 
@@ -50,7 +52,7 @@ export default function LoginPage() {
     setLoading(true);
     const { error } = await signIn.social({
       provider: "google",
-      callbackURL: "/",
+      callbackURL: callbackUrl,
     });
 
     if (error) {
@@ -222,5 +224,19 @@ export default function LoginPage() {
         </motion.div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#FAF7F0] text-sm font-bold text-[#003B2F]">
+          Loading...
+        </div>
+      }
+    >
+      <LoginContent />
+    </Suspense>
   );
 }

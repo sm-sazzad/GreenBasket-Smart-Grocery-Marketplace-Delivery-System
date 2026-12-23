@@ -25,6 +25,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  // /products/:id -> require login, then allow any logged-in role
+  if (pathname.startsWith("/products/")) {
+    return NextResponse.next();
+  }
+
   const userDashboard = getDashboardByRole(session.user.role);
 
   // /dashboard -> redirect to user's own role dashboard
@@ -59,5 +64,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard", "/dashboard/:path*"],
+  matcher: ["/dashboard", "/dashboard/:path*", "/products/:path*"],
 };
