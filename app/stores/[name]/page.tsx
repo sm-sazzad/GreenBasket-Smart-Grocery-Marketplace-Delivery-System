@@ -259,25 +259,23 @@ export default function StoreDetailsPage() {
                               )}
                             </div>
 
-                            <div className="mt-3 grid grid-cols-2 gap-2">
+                            <div className="mt-3.5 grid grid-cols-2 gap-2.5">
                               <Button
                                 nativeButton={false}
                                 variant="outline"
-                                size="sm"
-                                className="rounded-full border-[#003B2F]/20 font-bold text-[#003B2F] hover:bg-[#FAF7F0]"
+                                className="h-10 rounded-full border-[#003B2F]/20 text-xs font-bold text-[#003B2F] hover:bg-[#FAF7F0] sm:text-[13px]"
                                 render={
                                   <Link href={`/products/${product._id}`} />
                                 }
                               >
-                                Details
+                                View Details
                               </Button>
                               <Button
-                                size="sm"
                                 disabled={outOfStock}
                                 onClick={() => addToCart(product)}
-                                className="rounded-full bg-[#003B2F] font-bold text-[#A6E22E] hover:bg-[#00503f]"
+                                className="h-10 rounded-full bg-[#003B2F] text-xs font-bold text-[#A6E22E] hover:bg-[#00503f] sm:text-[13px]"
                               >
-                                <ShoppingBasket className="mr-1 h-3.5 w-3.5" />
+                                <ShoppingBasket className="mr-1 h-4 w-4" />
                                 Add
                               </Button>
                             </div>

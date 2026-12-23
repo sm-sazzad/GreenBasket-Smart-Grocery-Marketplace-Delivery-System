@@ -68,6 +68,7 @@ export default function Navbar({
   const { data: session } = useSession();
   const { cartCount: liveCartCount } = useCart();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const displayCartCount = cartCount ?? liveCartCount;
 
@@ -154,7 +155,7 @@ export default function Navbar({
 
           {activeUser ? (
             /* Logged in: shadcn Avatar + DropdownMenu */
-            <DropdownMenu>
+            <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
               <DropdownMenuTrigger
                 render={
                   <Button
@@ -177,7 +178,11 @@ export default function Navbar({
                     {activeUser.role}
                   </span>
                 </span>
-                <ChevronDown className="h-4 w-4" />
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${
+                    menuOpen ? "rotate-180" : ""
+                  }`}
+                />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-2xl">
                 <DropdownMenuGroup>

@@ -148,11 +148,11 @@ export default function DashboardShell({
         </div>
         <div className="grid grid-cols-2 gap-2">
           <Link
-            href="/"
+            href="/stores"
             className="flex items-center justify-center gap-1.5 rounded-xl border border-white/15 py-2 text-xs font-semibold text-white/80 transition hover:bg-white/10 hover:text-white"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Store
+            <Store className="h-3.5 w-3.5" />
+            Stores
           </Link>
           <button
             type="button"
@@ -211,8 +211,9 @@ export default function DashboardShell({
 
           <Link
             href="/"
-            className="hidden rounded-full border border-[#003B2F]/15 bg-[#FAF7F0] px-4 py-1.5 text-xs font-bold text-[#003B2F] transition hover:border-[#2FA84F] sm:inline-flex"
+            className="hidden items-center gap-1.5 rounded-full border border-[#003B2F]/15 bg-[#FAF7F0] px-4 py-1.5 text-xs font-bold text-[#003B2F] transition hover:border-[#2FA84F] sm:inline-flex"
           >
+            <ArrowLeft className="h-3.5 w-3.5" />
             Back to Storefront
           </Link>
         </header>

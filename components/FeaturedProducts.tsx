@@ -161,10 +161,9 @@ export default function FeaturedProducts() {
                         </div>
 
                         <Button
-                          size="sm"
                           disabled={outOfStock}
                           onClick={() => addToCart(product)}
-                          className="mt-3 w-full rounded-full bg-[#003B2F] font-bold text-[#A6E22E] hover:bg-[#00503f]"
+                          className="mt-3.5 h-10 w-full rounded-full bg-[#003B2F] text-sm font-bold text-[#A6E22E] hover:bg-[#00503f]"
                         >
                           <ShoppingBasket className="mr-1.5 h-4 w-4" />
                           {outOfStock ? "Out of Stock" : "Add to Cart"}
