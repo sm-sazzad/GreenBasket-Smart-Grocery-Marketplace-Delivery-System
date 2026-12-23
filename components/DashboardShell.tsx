@@ -1,0 +1,224 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { toast } from "sonner";
+import {
+  ShoppingBasket,
+  LayoutDashboard,
+  Store,
+  PlusCircle,
+  ClipboardList,
+  ShoppingCart,
+  Users,
+  Receipt,
+  User,
+  LogOut,
+  Menu,
+  X,
+  ArrowLeft,
+} from "lucide-react";
+import { signOut } from "@/lib/auth-client";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+
+type DashboardUser = {
+  name: string;
+  email: string;
+  role: string;
+  image?: string | null;
+};
+
+type NavItem = {
+  label: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+};
+
+function getNavItems(role: string): NavItem[] {
+  if (role === "Admin") {
+    return [
+      { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
+      { label: "Manage Managers", href: "/dashboard/admin/managers", icon: Users },
+      { label: "Transactions", href: "/dashboard/admin/transactions", icon: Receipt },
+      { label: "Profile", href: "/dashboard/profile", icon: User },
+    ];
+  }
+
+  if (role === "Store Manager") {
+    return [
+      { label: "Overview", href: "/dashboard/manager", icon: LayoutDashboard },
+      { label: "My Store", href: "/dashboard/manager/my-store", icon: Store },
+      { label: "Add Product", href: "/dashboard/manager/add-product", icon: PlusCircle },
+      { label: "Manage Orders", href: "/dashboard/manager/orders", icon: ClipboardList },
+      { label: "Profile", href: "/dashboard/profile", icon: User },
+    ];
+  }
+
+  return [
+    { label: "Overview", href: "/dashboard/customer", icon: LayoutDashboard },
+    { label: "My Cart", href: "/dashboard/cart", icon: ShoppingCart },
+    { label: "My Orders", href: "/dashboard/my-orders", icon: ClipboardList },
+    { label: "Profile", href: "/dashboard/profile", icon: User },
+  ];
+}
+
+export default function DashboardShell({
+  user,
+  children,
+}: {
+  user: DashboardUser;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const navItems = getNavItems(user.role);
+
+  const handleLogout = async () => {
+    await signOut();
+    toast.success("Logged out successfully.");
+    router.push("/");
+    router.refresh();
+  };
+
+  const sidebarContent = (
+    <div className="flex h-full flex-col bg-[#003B2F] text-white">
+      {/* Brand */}
+      <div className="flex h-[72px] items-center justify-between border-b border-white/10 px-6">
+        <Link href="/" className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A6E22E] text-[#003B2F]">
+            <ShoppingBasket className="h-5 w-5" strokeWidth={2.4} />
+          </span>
+          <span className="text-lg font-extrabold tracking-tight">
+            Green<span className="text-[#A6E22E]">Basket</span>
+          </span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Close sidebar"
+          className="rounded-lg p-1 text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      {/* Nav links */}
+      <nav className="flex-1 space-y-1.5 overflow-y-auto px-4 py-6">
+        <p className="mb-3 px-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#A6E22E]/80">
+          {user.role} Panel
+        </p>
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setSidebarOpen(false)}
+              className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition ${
+                active
+                  ? "bg-[#A6E22E] text-[#003B2F] shadow-[0_8px_20px_rgba(166,226,46,0.2)]"
+                  : "text-white/80 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Bottom user card */}
+      <div className="border-t border-white/10 p-4">
+        <div className="mb-3 flex items-center gap-3 rounded-2xl bg-white/5 p-3">
+          <Avatar className="h-10 w-10 ring-2 ring-[#A6E22E]">
+            <AvatarImage src={user.image || undefined} alt={user.name} />
+            <AvatarFallback className="bg-[#A6E22E] font-bold text-[#003B2F]">
+              {user.name.charAt(0).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold">{user.name}</p>
+            <p className="truncate text-xs text-[#A6E22E]">{user.role}</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Link
+            href="/"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-white/15 py-2 text-xs font-semibold text-white/80 transition hover:bg-white/10 hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Store
+          </Link>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-red-400/30 bg-red-500/10 py-2 text-xs font-semibold text-red-300 transition hover:bg-red-500/20"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen w-full bg-[#FAF7F0] text-[#003B2F]">
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 lg:block xl:w-72">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile sidebar overlay */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            onClick={() => setSidebarOpen(false)}
+          />
+          <aside className="relative z-10 h-full w-72">{sidebarContent}</aside>
+        </div>
+      )}
+
+      {/* Main content */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top bar */}
+        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-[#003B2F]/10 bg-white/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open menu"
+              className="rounded-xl text-[#003B2F] lg:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#2FA84F]">
+                Dashboard
+              </p>
+              <p className="text-sm font-bold text-[#003B2F]">
+                Welcome, {user.name}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/"
+            className="hidden rounded-full border border-[#003B2F]/15 bg-[#FAF7F0] px-4 py-1.5 text-xs font-bold text-[#003B2F] transition hover:border-[#2FA84F] sm:inline-flex"
+          >
+            Back to Storefront
+          </Link>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+      </div>
+    </div>
+  );
+}
