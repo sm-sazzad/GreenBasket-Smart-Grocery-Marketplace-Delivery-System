@@ -46,6 +46,11 @@ export default function MyStorePage() {
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Product | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -72,13 +77,17 @@ export default function MyStorePage() {
 
   const fetchProducts = () => setRefreshKey((k) => k + 1);
 
-  const handleDelete = async (id: string, name: string) => {
-    const ok = window.confirm(`Are you sure you want to delete "${name}"?`);
-    if (!ok) return;
+  const handleDelete = (id: string, name: string) => {
+    setDeleteTarget({ id, name });
+  };
 
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+
+    setDeleting(true);
     try {
       const jwtToken = await tokenAccessClient();
-      const res = await fetch(`${API_URL}/products/${id}`, {
+      const res = await fetch(`${API_URL}/products/${deleteTarget.id}`, {
         method: "DELETE",
         headers: {
           authorization: `Bearer ${jwtToken}`,
@@ -86,10 +95,13 @@ export default function MyStorePage() {
       });
       if (!res.ok) throw new Error("Delete failed");
 
-      toast.success(`"${name}" deleted.`);
+      toast.success(`"${deleteTarget.name}" deleted.`);
+      setDeleteTarget(null);
       fetchProducts();
     } catch {
       toast.error("Failed to delete product.");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -445,6 +457,48 @@ export default function MyStorePage() {
                 </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => setDeleteTarget(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl bg-white p-6 text-[#003B2F] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+                <Trash2 className="h-5 w-5" />
+              </span>
+              <h2 className="text-lg font-extrabold">Delete Product?</h2>
+            </div>
+            <p className="mt-3 text-sm text-[#003B2F]/70">
+              Are you sure you want to delete{" "}
+              <span className="font-bold">{deleteTarget.name}</span>? This
+              action cannot be undone.
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setDeleteTarget(null)}
+                disabled={deleting}
+                className="rounded-full border-[#003B2F]/20 px-5 font-bold"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={confirmDelete}
+                disabled={deleting}
+                className="rounded-full bg-red-600 px-5 font-bold text-white hover:bg-red-700"
+              >
+                {deleting ? "Deleting..." : "Delete"}
+              </Button>
+            </div>
           </div>
         </div>
       )}
