@@ -10,6 +10,10 @@ import {
   PlusCircle,
   ArrowRight,
   TrendingUp,
+  ShoppingBag,
+  Clock,
+  BadgeCheck,
+  Wallet,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -41,21 +45,42 @@ type Product = {
   image: string;
 };
 
+type Order = {
+  _id: string;
+  orderStatus: string;
+  totalAmount: number;
+};
+
 export default function ManagerDashboardPage() {
   const { data: session } = useSession();
   const [products, setProducts] = useState<Product[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const email = session?.user?.email;
     if (!email) return;
 
-    fetch(
-      `${API_URL}/products?managerEmail=${encodeURIComponent(email)}&limit=100`
-    )
-      .then((res) => res.json())
-      .then((data) => setProducts(Array.isArray(data.products) ? data.products : []))
-      .catch(() => setProducts([]))
+    const encodedEmail = encodeURIComponent(email);
+
+    Promise.all([
+      fetch(`${API_URL}/products?managerEmail=${encodedEmail}&limit=100`).then(
+        (res) => res.json()
+      ),
+      fetch(`${API_URL}/orders?managerEmail=${encodedEmail}`).then((res) =>
+        res.json()
+      ),
+    ])
+      .then(([productsData, ordersData]) => {
+        setProducts(
+          Array.isArray(productsData?.products) ? productsData.products : []
+        );
+        setOrders(Array.isArray(ordersData) ? ordersData : []);
+      })
+      .catch(() => {
+        setProducts([]);
+        setOrders([]);
+      })
       .finally(() => setLoading(false));
   }, [session?.user?.email]);
 
@@ -63,6 +88,17 @@ export default function ManagerDashboardPage() {
   const available = products.filter((p) => p.stock > 10).length;
   const lowStock = products.filter((p) => p.stock > 0 && p.stock <= 10).length;
   const outOfStock = products.filter((p) => p.stock <= 0).length;
+
+  const totalOrders = orders.length;
+  const pendingOrders = orders.filter(
+    (o) => o.orderStatus.toLowerCase() === "pending"
+  ).length;
+  const completedOrders = orders.filter((o) =>
+    ["delivered", "completed"].includes(o.orderStatus.toLowerCase())
+  ).length;
+  const totalSales = orders
+    .filter((o) => !["cancelled", "cancel"].includes(o.orderStatus.toLowerCase()))
+    .reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
 
   // Bar Chart data: products grouped by category
   const categoryMap: Record<string, number> = {};
@@ -91,6 +127,14 @@ export default function ManagerDashboardPage() {
     { label: "Available", value: available, icon: CheckCircle2 },
     { label: "Low Stock (≤10)", value: lowStock, icon: AlertTriangle },
     { label: "Out of Stock", value: outOfStock, icon: XCircle },
+    { label: "Total Orders", value: totalOrders, icon: ShoppingBag },
+    { label: "Pending Orders", value: pendingOrders, icon: Clock },
+    { label: "Completed Orders", value: completedOrders, icon: BadgeCheck },
+    {
+      label: "Total Sales",
+      value: `৳${totalSales.toLocaleString()}`,
+      icon: Wallet,
+    },
   ];
 
   return (

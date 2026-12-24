@@ -10,13 +10,7 @@ import {
   ArrowRight,
   Calendar,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-} from "recharts";
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -50,13 +44,13 @@ export default function CustomerDashboardPage() {
 
   const totalOrders = orders.length;
   const pendingOrders = orders.filter(
-    (o) => o.orderStatus.toLowerCase() === "pending"
+    (o) => o.orderStatus.toLowerCase() === "pending",
   ).length;
   const completedOrders = orders.filter((o) =>
-    ["delivered", "completed"].includes(o.orderStatus.toLowerCase())
+    ["delivered", "completed"].includes(o.orderStatus.toLowerCase()),
   ).length;
   const cancelledOrders = orders.filter((o) =>
-    ["cancelled", "cancel"].includes(o.orderStatus.toLowerCase())
+    ["cancelled", "cancel"].includes(o.orderStatus.toLowerCase()),
   ).length;
 
   const chartData = [
@@ -67,7 +61,7 @@ export default function CustomerDashboardPage() {
       name: "Processing",
       value: Math.max(
         0,
-        totalOrders - pendingOrders - completedOrders - cancelledOrders
+        totalOrders - pendingOrders - completedOrders - cancelledOrders,
       ),
       color: "#3B82F6",
     },
