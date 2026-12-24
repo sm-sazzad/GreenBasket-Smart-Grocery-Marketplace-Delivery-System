@@ -102,6 +102,34 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    // Instant optimistic UI update + toast (0ms delay)
+    setCartItems((prev) => {
+      const existing = prev.find((item) => item.productId === product._id);
+      if (existing) {
+        return prev.map((item) =>
+          item.productId === product._id
+            ? { ...item, quantity: item.quantity + quantity }
+            : item
+        );
+      }
+      return [
+        {
+          _id: `temp-${product._id}`,
+          userEmail,
+          productId: product._id,
+          name: product.name,
+          image: product.image,
+          storeName: product.storeName,
+          unit: product.unit,
+          price: product.discountPrice ?? product.price,
+          quantity,
+          managerEmail: product.managerEmail || "",
+        },
+        ...prev,
+      ];
+    });
+    toast.success(`${product.name} added to your basket!`);
+
     try {
       const jwtToken = await tokenAccessClient();
       const res = await fetch(`${API_URL}/cart`, {
@@ -124,11 +152,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       });
 
       if (!res.ok) throw new Error("Failed to add to cart");
-
-      toast.success(`${product.name} added to your basket!`);
       refreshCart();
     } catch {
       toast.error("Could not add item to basket.");
+      refreshCart();
     }
   };
 
