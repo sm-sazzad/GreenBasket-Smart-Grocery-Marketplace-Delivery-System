@@ -9,20 +9,79 @@ import {
   Trash2,
   ArrowRight,
   Store,
+  ShieldAlert,
+  LayoutDashboard,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useCart } from "@/components/CartProvider";
+import { useSession } from "@/lib/auth-client";
 
 export default function MyCartPage() {
+  const { data: session } = useSession();
   const { cartItems, cartCount, updateQuantity, removeItem } = useCart();
+
+  const role =
+    (session?.user as { role?: string } | undefined)?.role || "Normal User";
+  const isRestricted = role === "Admin" || role === "Store Manager";
+  const ownDashboard =
+    role === "Admin" ? "/dashboard/admin" : "/dashboard/manager";
 
   const subtotal = cartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
-    0
+    0,
   );
   const deliveryCharge = subtotal === 0 || subtotal >= 1000 ? 0 : 60;
   const totalAmount = subtotal + deliveryCharge;
+
+  if (isRestricted) {
+    return (
+      <div className="mx-auto max-w-2xl py-10">
+        <Card className="gap-0 overflow-hidden rounded-3xl border-[#003B2F]/10 bg-white py-0 shadow-sm">
+          <div className="flex flex-col items-center bg-[#003B2F] px-6 py-10 text-center text-white">
+            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#A6E22E] text-[#003B2F] shadow-lg">
+              <ShieldAlert className="h-8 w-8" />
+            </span>
+            <p className="mt-4 text-xs font-extrabold uppercase tracking-[0.2em] text-[#A6E22E]">
+              CUSTOMER FEATURE ONLY
+            </p>
+            <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Shopping Basket Unavailable
+            </h1>
+          </div>
+
+          <CardContent className="p-8 text-center">
+            <p className="mx-auto max-w-md text-sm leading-relaxed text-[#003B2F]/75">
+              You are signed in as{" "}
+              <span className="font-bold text-[#003B2F]">{role}</span>. The
+              shopping basket and ordering features are only available for{" "}
+              <span className="font-bold text-[#2FA84F]">Customer</span>{" "}
+              accounts.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Button
+                nativeButton={false}
+                className="h-11 rounded-full bg-[#A6E22E] px-6 font-bold text-[#003B2F] hover:bg-[#95cf24]"
+                render={<Link href={ownDashboard} />}
+              >
+                <LayoutDashboard className="mr-1.5 h-4 w-4" />
+                Go to {role} Dashboard
+              </Button>
+              <Button
+                nativeButton={false}
+                variant="outline"
+                className="h-11 rounded-full border-[#003B2F]/20 px-6 font-bold text-[#003B2F] hover:bg-[#FAF7F0]"
+                render={<Link href="/shop" />}
+              >
+                Browse Shop
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -70,7 +129,7 @@ export default function MyCartPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25, delay: i * 0.04 }}
               >
-                <Card className="overflow-hidden rounded-3xl border-[#003B2F]/10 bg-white shadow-sm">
+                <Card className="gap-0 overflow-hidden rounded-3xl border-[#003B2F]/10 bg-white py-0 shadow-sm">
                   <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-4">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -186,7 +245,6 @@ export default function MyCartPage() {
                     Add ৳{1000 - subtotal} more to unlock free delivery!
                   </p>
                 )}
-
                 <Button
                   nativeButton={false}
                   size="lg"

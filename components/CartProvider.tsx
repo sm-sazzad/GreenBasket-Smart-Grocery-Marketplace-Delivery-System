@@ -53,6 +53,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession();
   const router = useRouter();
   const userEmail = session?.user?.email;
+  const userRole =
+    (session?.user as { role?: string } | undefined)?.role || "Normal User";
 
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -82,6 +84,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (!userEmail) {
       toast.error("Please login first to add items to your basket.");
       router.push("/login");
+      return;
+    }
+
+    if (userRole !== "Normal User") {
+      toast.error("Only customers can add items to the cart.");
       return;
     }
 
