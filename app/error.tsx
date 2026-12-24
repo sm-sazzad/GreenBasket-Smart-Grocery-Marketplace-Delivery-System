@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, RotateCcw, Home } from "lucide-react";
 
@@ -10,6 +11,11 @@ export default function ErrorPage({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    // Log technical details for developers only
+    console.error("Application error:", error);
+  }, [error]);
+
   return (
     <main className="flex min-h-[80vh] items-center justify-center bg-[#FAF7F0] px-4 py-16 text-[#003B2F]">
       <div className="w-full max-w-lg rounded-3xl border border-[#003B2F]/10 bg-white p-10 text-center shadow-[0_20px_50px_rgba(0,59,47,0.08)]">
@@ -17,14 +23,15 @@ export default function ErrorPage({
           <AlertTriangle className="h-8 w-8" />
         </span>
         <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.2em] text-red-600">
-          SOMETHING WENT WRONG
+          OOPS! SOMETHING WENT WRONG
         </p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight">
-          Unexpected Error
+          We hit a small bump
         </h1>
-        <p className="mt-3 text-sm text-[#003B2F]/65">
-          {error?.message ||
-            "We ran into an unexpected problem while loading this page."}
+        <p className="mt-3 text-sm leading-relaxed text-[#003B2F]/70">
+          Sorry for the inconvenience! Something didn&apos;t load properly on
+          our end. Please try again in a moment, or head back to the homepage to
+          keep shopping.
         </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">

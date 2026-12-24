@@ -44,8 +44,7 @@ function LoginContent() {
     }
 
     toast.success("Welcome back to GreenBasket!");
-    router.push(callbackUrl);
-    router.refresh();
+    window.location.href = callbackUrl;
   };
 
   const handleGoogleLogin = async () => {

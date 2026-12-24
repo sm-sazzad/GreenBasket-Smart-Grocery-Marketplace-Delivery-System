@@ -217,9 +217,25 @@ export default function Navbar({
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   Dashboard
                 </DropdownMenuItem>
-                <DropdownMenuItem render={<Link href="/dashboard/my-orders" />}>
+                <DropdownMenuItem
+                  render={
+                    <Link
+                      href={
+                        activeUser.role === "Admin"
+                          ? "/dashboard/admin/users"
+                          : activeUser.role === "Store Manager"
+                            ? "/dashboard/manager/orders"
+                            : "/dashboard/my-orders"
+                      }
+                    />
+                  }
+                >
                   <ClipboardList className="mr-2 h-4 w-4" />
-                  My Orders
+                  {activeUser.role === "Admin"
+                    ? "Manage Users"
+                    : activeUser.role === "Store Manager"
+                      ? "Manage Orders"
+                      : "My Orders"}
                 </DropdownMenuItem>
                 <DropdownMenuItem render={<Link href="/dashboard/profile" />}>
                   <User className="mr-2 h-4 w-4" />
