@@ -5,6 +5,7 @@ import { Receipt, Calendar } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { API_URL } from "@/lib/api";
+import { tokenAccessClient } from "@/lib/token-access-client";
 
 type Transaction = {
   _id: string;
@@ -32,7 +33,14 @@ export default function ManageTransactionsPage() {
         ? ""
         : `?paymentStatus=${encodeURIComponent(filter)}`;
 
-    fetch(`${API_URL}/orders${query}`)
+    tokenAccessClient()
+      .then((jwtToken) =>
+        fetch(`${API_URL}/orders${query}`, {
+          headers: {
+            authorization: `Bearer ${jwtToken}`,
+          },
+        })
+      )
       .then((res) => res.json())
       .then((data) => setTransactions(Array.isArray(data) ? data : []))
       .catch(() => setTransactions([]))

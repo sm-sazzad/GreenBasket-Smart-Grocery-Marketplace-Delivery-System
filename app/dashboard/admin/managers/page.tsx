@@ -26,7 +26,14 @@ export default function ManageManagersPage() {
   const [confirmTarget, setConfirmTarget] = useState<Manager | null>(null);
 
   useEffect(() => {
-    fetch(`${API_URL}/admin/managers`)
+    tokenAccessClient()
+      .then((jwtToken) =>
+        fetch(`${API_URL}/admin/managers`, {
+          headers: {
+            authorization: `Bearer ${jwtToken}`,
+          },
+        })
+      )
       .then((res) => res.json())
       .then((data) => setManagers(Array.isArray(data) ? data : []))
       .catch(() => setManagers([]))

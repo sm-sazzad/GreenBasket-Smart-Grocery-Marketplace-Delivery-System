@@ -67,7 +67,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    fetch(`${API_URL}/cart?email=${encodeURIComponent(userEmail)}`)
+    tokenAccessClient()
+      .then((jwtToken) =>
+        fetch(`${API_URL}/cart?email=${encodeURIComponent(userEmail)}`, {
+          headers: {
+            authorization: `Bearer ${jwtToken}`,
+          },
+        })
+      )
       .then((res) => res.json())
       .then((data) => setCartItems(Array.isArray(data) ? data : []))
       .catch(() => setCartItems([]))

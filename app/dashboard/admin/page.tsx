@@ -30,6 +30,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { API_URL } from "@/lib/api";
+import { tokenAccessClient } from "@/lib/token-access-client";
 
 type AdminStats = {
   totalCustomers: number;
@@ -69,10 +70,21 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([
-      fetch(`${API_URL}/admin/stats`).then((res) => res.json()),
-      fetch(`${API_URL}/orders`).then((res) => res.json()),
-    ])
+    tokenAccessClient()
+      .then((jwtToken) =>
+        Promise.all([
+          fetch(`${API_URL}/admin/stats`, {
+            headers: {
+              authorization: `Bearer ${jwtToken}`,
+            },
+          }).then((res) => res.json()),
+          fetch(`${API_URL}/orders`, {
+            headers: {
+              authorization: `Bearer ${jwtToken}`,
+            },
+          }).then((res) => res.json()),
+        ])
+      )
       .then(([statsRes, ordersRes]) => {
         if (statsRes && typeof statsRes.totalProducts === "number") {
           setStatsData(statsRes);

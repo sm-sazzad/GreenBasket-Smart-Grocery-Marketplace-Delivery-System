@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useSession } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { tokenAccessClient } from "@/lib/token-access-client";
 
 type Order = {
   _id: string;
@@ -35,7 +36,14 @@ export default function CustomerDashboardPage() {
     const email = session?.user?.email;
     if (!email) return;
 
-    fetch(`${API_URL}/orders?customerEmail=${encodeURIComponent(email)}`)
+    tokenAccessClient()
+      .then((jwtToken) =>
+        fetch(`${API_URL}/orders?customerEmail=${encodeURIComponent(email)}`, {
+          headers: {
+            authorization: `Bearer ${jwtToken}`,
+          },
+        })
+      )
       .then((res) => res.json())
       .then((data) => setOrders(Array.isArray(data) ? data : []))
       .catch(() => setOrders([]))

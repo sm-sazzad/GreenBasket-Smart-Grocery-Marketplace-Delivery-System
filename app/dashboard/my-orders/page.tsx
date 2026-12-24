@@ -68,7 +68,14 @@ export default function MyOrdersPage() {
     const email = session?.user?.email;
     if (!email) return;
 
-    fetch(`${API_URL}/orders?customerEmail=${encodeURIComponent(email)}`)
+    tokenAccessClient()
+      .then((jwtToken) =>
+        fetch(`${API_URL}/orders?customerEmail=${encodeURIComponent(email)}`, {
+          headers: {
+            authorization: `Bearer ${jwtToken}`,
+          },
+        })
+      )
       .then((res) => res.json())
       .then((data) => setOrders(Array.isArray(data) ? data : []))
       .catch(() => setOrders([]))

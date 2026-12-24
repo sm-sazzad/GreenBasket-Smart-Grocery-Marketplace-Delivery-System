@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useSession } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { tokenAccessClient } from "@/lib/token-access-client";
 
 type Product = {
   _id: string;
@@ -63,14 +64,19 @@ export default function ManagerDashboardPage() {
 
     const encodedEmail = encodeURIComponent(email);
 
-    Promise.all([
-      fetch(`${API_URL}/products?managerEmail=${encodedEmail}&limit=100`).then(
-        (res) => res.json()
-      ),
-      fetch(`${API_URL}/orders?managerEmail=${encodedEmail}`).then((res) =>
-        res.json()
-      ),
-    ])
+    tokenAccessClient()
+      .then((jwtToken) =>
+        Promise.all([
+          fetch(`${API_URL}/products?managerEmail=${encodedEmail}&limit=100`).then(
+            (res) => res.json()
+          ),
+          fetch(`${API_URL}/orders?managerEmail=${encodedEmail}`, {
+            headers: {
+              authorization: `Bearer ${jwtToken}`,
+            },
+          }).then((res) => res.json()),
+        ])
+      )
       .then(([productsData, ordersData]) => {
         setProducts(
           Array.isArray(productsData?.products) ? productsData.products : []
