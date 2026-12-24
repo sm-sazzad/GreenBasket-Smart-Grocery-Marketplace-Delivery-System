@@ -195,6 +195,14 @@ html.dark select {
   color: #f3f7f4 !important;
 }
 
+html.dark input::placeholder,
+html.dark textarea::placeholder,
+html.dark input::-webkit-input-placeholder,
+html.dark textarea::-webkit-input-placeholder {
+  color: rgba(230, 242, 236, 0.65) !important;
+  opacity: 1 !important;
+}
+
 /* Recharts dark mode contrast */
 html.dark .recharts-bar-rectangle path {
   fill: #a6e22e !important;

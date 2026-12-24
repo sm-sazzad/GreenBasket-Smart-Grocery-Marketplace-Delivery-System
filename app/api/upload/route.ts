@@ -7,7 +7,12 @@ const ALLOWED_MIME_TYPES = [
   "image/webp",
   "image/gif",
 ];
-const ALLOWED_FOLDERS = ["greenbasket", "greenbasket/avatars", "greenbasket/products"];
+const ALLOWED_FOLDERS = [
+  "greenbasket",
+  "greenbasket/avatars",
+  "greenbasket/users",
+  "greenbasket/products",
+];
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 
 export async function POST(req: Request) {

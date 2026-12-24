@@ -233,12 +233,15 @@ export default function AiAssistant() {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="relative ml-auto flex h-14 cursor-pointer items-center gap-2.5 rounded-full border border-[#A6E22E]/40 bg-[#003B2F] px-5 font-bold text-[#A6E22E] shadow-[0_12px_32px_rgba(0,59,47,0.35),0_0_20px_rgba(166,226,46,0.2)] transition duration-300 hover:scale-105 hover:border-[#A6E22E] hover:shadow-[0_14px_36px_rgba(0,59,47,0.45),0_0_26px_rgba(166,226,46,0.35)]"
+        aria-label={open ? "Close AI Assistant" : "Open AI Assistant"}
+        className="relative ml-auto flex h-12 w-12 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#A6E22E]/40 bg-[#003B2F] px-0 font-bold text-[#A6E22E] shadow-[0_12px_32px_rgba(0,59,47,0.35),0_0_20px_rgba(166,226,46,0.2)] transition duration-300 hover:scale-105 hover:border-[#A6E22E] sm:h-14 sm:w-auto sm:px-5"
       >
         <Sparkles className="h-5 w-5" />
-        <span className="text-sm">{open ? "Close AI" : "Ask AI"}</span>
+        <span className="hidden text-sm sm:inline">
+          {open ? "Close AI" : "Ask AI"}
+        </span>
         {!open && (
-          <span className="relative flex h-2.5 w-2.5">
+          <span className="absolute right-1.5 top-1.5 flex h-2.5 w-2.5 sm:relative sm:right-auto sm:top-auto">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#A6E22E] opacity-75" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#A6E22E]" />
           </span>

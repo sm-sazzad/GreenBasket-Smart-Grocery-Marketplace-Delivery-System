@@ -27,7 +27,8 @@ export default function CheckoutPage() {
   const { data: session } = useSession();
   const { cartItems, cartCount, clearCart } = useCart();
 
-  const [customerName, setCustomerName] = useState(session?.user?.name || "");
+  const [customerName, setCustomerName] = useState("");
+  const displayName = customerName || session?.user?.name || "";
   const [contactNumber, setContactNumber] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [stripeLoading, setStripeLoading] = useState(false);
@@ -61,7 +62,7 @@ export default function CheckoutPage() {
 
   const validateForm = () => {
     if (
-      !customerName.trim() ||
+      !displayName.trim() ||
       !contactNumber.trim() ||
       !deliveryAddress.trim()
     ) {
@@ -90,7 +91,7 @@ export default function CheckoutPage() {
           items: cartItems,
           couponCode: appliedCoupon,
           deliveryInfo: {
-            customerName: customerName.trim(),
+            customerName: displayName.trim(),
             contactNumber: contactNumber.trim(),
             deliveryAddress: deliveryAddress.trim(),
           },
@@ -123,7 +124,7 @@ export default function CheckoutPage() {
         },
         body: JSON.stringify({
           customerEmail: session?.user?.email || "",
-          customerName: customerName.trim(),
+          customerName: displayName.trim(),
           contactNumber: contactNumber.trim(),
           deliveryAddress: deliveryAddress.trim(),
           items: cartItems,
@@ -182,7 +183,7 @@ export default function CheckoutPage() {
             <div className="relative">
               <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#003B2F]/45" />
               <Input
-                value={customerName}
+                value={displayName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="Your full name"
                 className="h-12 rounded-2xl border-[#003B2F]/15 bg-white pl-11 shadow-[0_2px_10px_rgba(0,59,47,0.03)]"

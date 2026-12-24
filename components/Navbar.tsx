@@ -159,6 +159,7 @@ export default function Navbar({
           <Button
             nativeButton={false}
             variant="outline"
+            aria-label="Open Basket"
             className="relative h-8 w-8 rounded-full border-white/25 bg-transparent p-0 text-white hover:border-[#A6E22E] hover:bg-transparent hover:text-[#A6E22E] sm:h-10 sm:w-auto sm:px-4"
             render={<Link href="/dashboard/cart" />}
           >
@@ -297,7 +298,9 @@ export default function Navbar({
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A6E22E] text-[#003B2F]">
                     <ShoppingBasket className="h-5 w-5" strokeWidth={2.4} />
                   </span>
-                  Green<span className="-ml-2.5 text-[#A6E22E]">Basket</span>
+                  <span>
+                    Green<span className="text-[#A6E22E]">Basket</span>
+                  </span>
                 </SheetTitle>
               </SheetHeader>
 
@@ -305,6 +308,7 @@ export default function Navbar({
                 {links.map((link) => (
                   <SheetClose
                     key={link.href}
+                    nativeButton={false}
                     render={
                       <Link
                         href={link.href}
@@ -346,6 +350,7 @@ export default function Navbar({
 
                     <div className="grid grid-cols-2 gap-2">
                       <SheetClose
+                        nativeButton={false}
                         render={
                           <Link
                             href="/"
