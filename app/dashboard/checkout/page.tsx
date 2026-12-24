@@ -29,7 +29,9 @@ export default function CheckoutPage() {
   const [customerName, setCustomerName] = useState(session?.user?.name || "");
   const [contactNumber, setContactNumber] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [stripeLoading, setStripeLoading] = useState(false);
+  const [codLoading, setCodLoading] = useState(false);
+  const isBusy = stripeLoading || codLoading;
 
   const subtotal = cartItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
@@ -60,7 +62,7 @@ export default function CheckoutPage() {
   const handleStripeCheckout = async () => {
     if (!validateForm()) return;
 
-    setLoading(true);
+    setStripeLoading(true);
     try {
       const res = await fetch("/api/checkout_sessions", {
         method: "POST",
@@ -83,14 +85,14 @@ export default function CheckoutPage() {
       window.location.href = data.url;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Payment error.");
-      setLoading(false);
+      setStripeLoading(false);
     }
   };
 
   const handleCashOnDelivery = async () => {
     if (!validateForm()) return;
 
-    setLoading(true);
+    setCodLoading(true);
     try {
       const res = await fetch(`${API_URL}/orders`, {
         method: "POST",
@@ -123,7 +125,7 @@ export default function CheckoutPage() {
       );
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to place order.");
-      setLoading(false);
+      setCodLoading(false);
     }
   };
 
@@ -262,11 +264,11 @@ export default function CheckoutPage() {
               <div className="mt-6 space-y-3">
                 <Button
                   size="lg"
-                  disabled={loading || cartItems.length === 0}
+                  disabled={isBusy || cartItems.length === 0}
                   onClick={handleStripeCheckout}
                   className="h-12 w-full rounded-full bg-[#A6E22E] font-bold text-[#003B2F] hover:bg-[#95cf24]"
                 >
-                  {loading ? (
+                  {stripeLoading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Redirecting to Stripe...
@@ -282,12 +284,21 @@ export default function CheckoutPage() {
                 <Button
                   size="lg"
                   variant="outline"
-                  disabled={loading || cartItems.length === 0}
+                  disabled={isBusy || cartItems.length === 0}
                   onClick={handleCashOnDelivery}
                   className="h-12 w-full rounded-full border-white/25 bg-transparent font-bold text-white hover:bg-white/10 hover:text-white"
                 >
-                  <Truck className="mr-2 h-4 w-4" />
-                  Cash on Delivery
+                  {codLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Placing Order...
+                    </>
+                  ) : (
+                    <>
+                      <Truck className="mr-2 h-4 w-4" />
+                      Cash on Delivery
+                    </>
+                  )}
                 </Button>
               </div>
             </CardContent>
