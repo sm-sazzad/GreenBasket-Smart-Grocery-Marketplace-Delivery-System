@@ -32,9 +32,7 @@ export default function RegisterPage() {
   const [photoUrl, setPhotoUrl] = useState("");
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"Normal User" | "Store Manager">(
-    "Normal User"
-  );
+  const [role, setRole] = useState<"Customer" | "Store Manager">("Customer");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -167,7 +165,7 @@ export default function RegisterPage() {
                 Select Role
               </span>
               <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[#003B2F]/10 bg-white p-1 shadow-[0_2px_10px_rgba(0,59,47,0.03)]">
-                {(["Normal User", "Store Manager"] as const).map((item) => (
+                {(["Customer", "Store Manager"] as const).map((item) => (
                   <button
                     key={item}
                     type="button"

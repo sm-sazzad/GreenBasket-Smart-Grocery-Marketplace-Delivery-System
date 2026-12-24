@@ -24,7 +24,7 @@ export default function ProfilePage() {
   const { data: session, isPending } = useSession();
 
   const user = session?.user;
-  const role = (user as { role?: string } | undefined)?.role || "Normal User";
+  const role = (user as { role?: string } | undefined)?.role || "Customer";
 
   const [nameInput, setNameInput] = useState<string | null>(null);
   const [imageInput, setImageInput] = useState<string | null>(null);

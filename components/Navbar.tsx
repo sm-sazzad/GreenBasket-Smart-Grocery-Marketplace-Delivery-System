@@ -76,7 +76,7 @@ export default function Navbar({
     ? {
         name: session.user.name,
         role:
-          (session.user as { role?: string }).role || "Normal User",
+          (session.user as { role?: string }).role || "Customer",
         avatar: session.user.image || undefined,
       }
     : user;

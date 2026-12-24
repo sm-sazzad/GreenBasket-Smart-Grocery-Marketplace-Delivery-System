@@ -14,7 +14,19 @@ import {
   ArrowRight,
   Calendar,
 } from "lucide-react";
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
+import {
+  ResponsiveContainer,
+  ComposedChart,
+  Bar,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+} from "recharts";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { API_URL } from "@/lib/api";
@@ -74,22 +86,37 @@ export default function AdminDashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const cancelledCount = orders.filter((o) =>
-    ["cancelled", "cancel"].includes(o.orderStatus.toLowerCase())
-  ).length;
-  const processingCount = Math.max(
-    0,
-    statsData.totalOrders -
-      statsData.pendingOrders -
-      statsData.deliveredOrders -
-      cancelledCount
-  );
+  // Composed Chart: daily revenue (bars) + order count (line) from non-cancelled orders
+  const revenueByDate: Record<string, { revenue: number; ordersCount: number }> = {};
+  orders
+    .filter((o) => !["cancelled", "cancel"].includes(o.orderStatus.toLowerCase()))
+    .forEach((o) => {
+      const dateLabel = new Date(o.createdAt).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+      });
+      if (!revenueByDate[dateLabel]) {
+        revenueByDate[dateLabel] = { revenue: 0, ordersCount: 0 };
+      }
+      revenueByDate[dateLabel].revenue += Number(o.totalAmount || 0);
+      revenueByDate[dateLabel].ordersCount += 1;
+    });
+  const revenueChartData = Object.entries(revenueByDate)
+    .map(([date, info]) => ({
+      date,
+      revenue: info.revenue,
+      ordersCount: info.ordersCount,
+    }))
+    .reverse();
 
+  // Donut Chart: Paid vs Unpaid orders
+  const paidOrdersCount = orders.filter(
+    (o) => o.paymentStatus === "Paid"
+  ).length;
+  const unpaidOrdersCount = orders.length - paidOrdersCount;
   const chartData = [
-    { name: "Pending", value: statsData.pendingOrders, color: "#F59E0B" },
-    { name: "Delivered", value: statsData.deliveredOrders, color: "#2FA84F" },
-    { name: "Processing", value: processingCount, color: "#3B82F6" },
-    { name: "Cancelled", value: cancelledCount, color: "#EF4444" },
+    { name: "Paid", value: paidOrdersCount, color: "#2FA84F" },
+    { name: "Unpaid", value: unpaidOrdersCount, color: "#F59E0B" },
   ].filter((item) => item.value > 0);
 
   const recentOrders = orders.slice(0, 5);
@@ -171,22 +198,120 @@ export default function AdminDashboardPage() {
         })}
       </div>
 
-      {/* Chart + Recent Orders */}
+      {/* Charts Row: Revenue Trend + Payment Breakdown */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <Card className="rounded-3xl border-[#003B2F]/10 bg-white shadow-sm xl:col-span-7">
+          <CardContent className="p-6">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#2FA84F]">
+              REVENUE TREND
+            </p>
+            <h2 className="mt-0.5 text-lg font-extrabold">
+              Daily Revenue Overview
+            </h2>
+
+            {loading ? (
+              <div className="mt-4 h-64 animate-pulse rounded-2xl bg-[#003B2F]/10" />
+            ) : revenueChartData.length === 0 ? (
+              <div className="flex h-64 items-center justify-center text-sm text-[#003B2F]/55">
+                No revenue data available yet.
+              </div>
+            ) : (
+              <div className="mt-4 h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart
+                    data={revenueChartData}
+                    margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
+                  >
+                    <defs>
+                      <linearGradient
+                        id="barGradient"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop offset="0%" stopColor="#003B2F" stopOpacity={1} />
+                        <stop
+                          offset="100%"
+                          stopColor="#2FA84F"
+                          stopOpacity={0.85}
+                        />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="#e5e7eb"
+                    />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fill: "#003B2F", fontSize: 12, fontWeight: 600 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      yAxisId="left"
+                      tick={{ fill: "#003B2F", fontSize: 12 }}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(v) => `৳${v}`}
+                    />
+                    <YAxis
+                      yAxisId="right"
+                      orientation="right"
+                      allowDecimals={false}
+                      tick={{ fill: "#2FA84F", fontSize: 12 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      contentStyle={{
+                        background: "#003B2F",
+                        color: "#FAF7F0",
+                        borderRadius: "14px",
+                        border: "1px solid rgba(166,226,46,0.35)",
+                        boxShadow: "0 12px 30px rgba(0,59,47,0.25)",
+                      }}
+                    />
+                    <Bar
+                      yAxisId="left"
+                      dataKey="revenue"
+                      name="Revenue (৳)"
+                      fill="url(#barGradient)"
+                      radius={[10, 10, 0, 0]}
+                      barSize={32}
+                    />
+                    <Line
+                      yAxisId="right"
+                      type="monotone"
+                      dataKey="ordersCount"
+                      name="Orders"
+                      stroke="#A6E22E"
+                      strokeWidth={3}
+                      dot={{ r: 5, fill: "#003B2F", stroke: "#A6E22E", strokeWidth: 2 }}
+                      activeDot={{ r: 7, fill: "#A6E22E", stroke: "#003B2F", strokeWidth: 2 }}
+                    />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         <Card className="rounded-3xl border-[#003B2F]/10 bg-white shadow-sm xl:col-span-5">
           <CardContent className="p-6">
             <p className="text-xs font-bold uppercase tracking-wider text-[#2FA84F]">
-              ANALYTICS
+              PAYMENTS
             </p>
             <h2 className="mt-0.5 text-lg font-extrabold">
-              Order Status Breakdown
+              Paid vs Unpaid Orders
             </h2>
 
             {loading ? (
               <div className="mt-4 h-64 animate-pulse rounded-2xl bg-[#003B2F]/10" />
             ) : chartData.length === 0 ? (
               <div className="flex h-64 items-center justify-center text-sm text-[#003B2F]/55">
-                No order data available yet.
+                No payment data available yet.
               </div>
             ) : (
               <div className="mt-4 flex h-64 flex-col items-center justify-center">
@@ -235,8 +360,10 @@ export default function AdminDashboardPage() {
             )}
           </CardContent>
         </Card>
+      </div>
 
-        <Card className="rounded-3xl border-[#003B2F]/10 bg-white shadow-sm xl:col-span-7">
+      {/* Recent Orders */}
+      <Card className="rounded-3xl border-[#003B2F]/10 bg-white shadow-sm">
           <CardContent className="p-6">
             <div className="mb-4 flex items-center justify-between">
               <div>
@@ -302,7 +429,6 @@ export default function AdminDashboardPage() {
             )}
           </CardContent>
         </Card>
-      </div>
     </div>
   );
 }

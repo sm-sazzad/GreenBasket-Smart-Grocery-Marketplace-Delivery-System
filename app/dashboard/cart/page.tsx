@@ -22,7 +22,7 @@ export default function MyCartPage() {
   const { cartItems, cartCount, updateQuantity, removeItem } = useCart();
 
   const role =
-    (session?.user as { role?: string } | undefined)?.role || "Normal User";
+    (session?.user as { role?: string } | undefined)?.role || "Customer";
   const isRestricted = role === "Admin" || role === "Store Manager";
   const ownDashboard =
     role === "Admin" ? "/dashboard/admin" : "/dashboard/manager";

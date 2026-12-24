@@ -56,6 +56,7 @@ export async function proxy(request: NextRequest) {
     (pathname.startsWith("/dashboard/customer") ||
       pathname.startsWith("/dashboard/checkout") ||
       pathname.startsWith("/dashboard/my-orders")) &&
+    session.user.role !== "Customer" &&
     session.user.role !== "Normal User" &&
     session.user.role !== undefined
   ) {

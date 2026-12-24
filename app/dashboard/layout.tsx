@@ -19,7 +19,7 @@ export default async function DashboardLayout({
   const user = {
     name: session.user.name,
     email: session.user.email,
-    role: (session.user as { role?: string }).role || "Normal User",
+    role: (session.user as { role?: string }).role || "Customer",
     image: session.user.image,
   };
 

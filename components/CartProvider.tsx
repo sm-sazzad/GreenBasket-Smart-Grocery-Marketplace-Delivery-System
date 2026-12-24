@@ -54,7 +54,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const userEmail = session?.user?.email;
   const userRole =
-    (session?.user as { role?: string } | undefined)?.role || "Normal User";
+    (session?.user as { role?: string } | undefined)?.role || "Customer";
 
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -87,7 +87,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    if (userRole !== "Normal User") {
+    if (userRole !== "Customer" && userRole !== "Normal User") {
       toast.error("Only customers can add items to the cart.");
       return;
     }
