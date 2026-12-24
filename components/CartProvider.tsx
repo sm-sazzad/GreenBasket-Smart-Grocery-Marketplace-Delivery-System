@@ -134,6 +134,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const updateQuantity = async (id: string, quantity: number) => {
     if (quantity < 1) return;
+
+    // Instant UI update
+    setCartItems((prev) =>
+      prev.map((item) => (item._id === id ? { ...item, quantity } : item))
+    );
+
     try {
       const jwtToken = await tokenAccessClient();
       const res = await fetch(`${API_URL}/cart/${id}`, {
@@ -145,13 +151,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ quantity }),
       });
       if (!res.ok) throw new Error("Update failed");
-      refreshCart();
     } catch {
       toast.error("Failed to update quantity.");
+      refreshCart();
     }
   };
 
   const removeItem = async (id: string) => {
+    // Instant UI remove
+    setCartItems((prev) => prev.filter((item) => item._id !== id));
+    toast.success("Item removed from basket.");
+
     try {
       const jwtToken = await tokenAccessClient();
       const res = await fetch(`${API_URL}/cart/${id}`, {
@@ -161,10 +171,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         },
       });
       if (!res.ok) throw new Error("Delete failed");
-      toast.success("Item removed from basket.");
-      refreshCart();
     } catch {
       toast.error("Failed to remove item.");
+      refreshCart();
     }
   };
 
