@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { useSession } from "@/lib/auth-client";
 import { uploadImage } from "@/lib/upload-image";
 import { API_URL } from "@/lib/api";
+import { tokenAccessClient } from "@/lib/token-access-client";
 
 type Category = {
   _id: string;
@@ -110,9 +111,13 @@ export default function AddProductPage() {
 
     setSubmitting(true);
     try {
+      const jwtToken = await tokenAccessClient();
       const res = await fetch(`${API_URL}/products`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${jwtToken}`,
+        },
         body: JSON.stringify({
           name: name.trim(),
           category,

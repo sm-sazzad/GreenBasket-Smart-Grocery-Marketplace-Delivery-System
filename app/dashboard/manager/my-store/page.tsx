@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { useSession } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { tokenAccessClient } from "@/lib/token-access-client";
 
 type Product = {
   _id: string;
@@ -76,8 +77,12 @@ export default function MyStorePage() {
     if (!ok) return;
 
     try {
+      const jwtToken = await tokenAccessClient();
       const res = await fetch(`${API_URL}/products/${id}`, {
         method: "DELETE",
+        headers: {
+          authorization: `Bearer ${jwtToken}`,
+        },
       });
       if (!res.ok) throw new Error("Delete failed");
 
@@ -94,9 +99,13 @@ export default function MyStorePage() {
 
     setSaving(true);
     try {
+      const jwtToken = await tokenAccessClient();
       const res = await fetch(`${API_URL}/products/${editing._id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${jwtToken}`,
+        },
         body: JSON.stringify({
           name: editing.name,
           category: editing.category,

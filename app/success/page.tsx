@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { CheckCircle2, ArrowRight, ShoppingBag } from "lucide-react";
 import { stripe } from "@/lib/stripe";
 import { API_URL } from "@/lib/api";
+import { tokenAccessServer } from "@/lib/token-access-server";
 
 export default async function SuccessPage({
   searchParams,
@@ -23,9 +24,13 @@ export default async function SuccessPage({
 
   // Ask backend server to verify payment directly with Stripe & save order
   try {
+    const jwtToken = await tokenAccessServer();
     await fetch(`${API_URL}/orders/verify-stripe`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        authorization: `Bearer ${jwtToken}`,
+      },
       body: JSON.stringify({ sessionId: session_id }),
       cache: "no-store",
     });

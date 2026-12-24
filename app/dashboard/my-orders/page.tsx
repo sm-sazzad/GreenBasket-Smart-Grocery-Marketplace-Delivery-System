@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { tokenAccessClient } from "@/lib/token-access-client";
 
 type OrderItem = {
   productId: string;
@@ -79,8 +80,12 @@ export default function MyOrdersPage() {
 
     setCancelling(true);
     try {
+      const jwtToken = await tokenAccessClient();
       const res = await fetch(`${API_URL}/orders/${cancelTarget._id}/cancel`, {
         method: "PATCH",
+        headers: {
+          authorization: `Bearer ${jwtToken}`,
+        },
       });
       if (!res.ok) throw new Error("Cancel failed");
 

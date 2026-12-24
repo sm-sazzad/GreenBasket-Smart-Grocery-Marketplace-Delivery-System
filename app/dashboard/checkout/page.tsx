@@ -20,6 +20,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useCart } from "@/components/CartProvider";
 import { useSession } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { tokenAccessClient } from "@/lib/token-access-client";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -94,9 +95,13 @@ export default function CheckoutPage() {
 
     setCodLoading(true);
     try {
+      const jwtToken = await tokenAccessClient();
       const res = await fetch(`${API_URL}/orders`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${jwtToken}`,
+        },
         body: JSON.stringify({
           customerEmail: session?.user?.email || "",
           customerName: customerName.trim(),

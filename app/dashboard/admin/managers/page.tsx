@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { API_URL } from "@/lib/api";
+import { tokenAccessClient } from "@/lib/token-access-client";
 
 type Manager = {
   _id: string;
@@ -38,9 +39,13 @@ export default function ManageManagersPage() {
 
     setUpdatingId(manager._id);
     try {
+      const jwtToken = await tokenAccessClient();
       const res = await fetch(`${API_URL}/admin/managers/${manager._id}/status`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${jwtToken}`,
+        },
         body: JSON.stringify({ isActive: nextActive }),
       });
 

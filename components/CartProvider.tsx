@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useSession } from "@/lib/auth-client";
 import { API_URL } from "@/lib/api";
+import { tokenAccessClient } from "@/lib/token-access-client";
 
 export type CartItem = {
   _id: string;
@@ -93,9 +94,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
 
     try {
+      const jwtToken = await tokenAccessClient();
       const res = await fetch(`${API_URL}/cart`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${jwtToken}`,
+        },
         body: JSON.stringify({
           userEmail,
           productId: product._id,
@@ -121,9 +126,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const updateQuantity = async (id: string, quantity: number) => {
     if (quantity < 1) return;
     try {
+      const jwtToken = await tokenAccessClient();
       const res = await fetch(`${API_URL}/cart/${id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${jwtToken}`,
+        },
         body: JSON.stringify({ quantity }),
       });
       if (!res.ok) throw new Error("Update failed");
@@ -135,8 +144,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const removeItem = async (id: string) => {
     try {
+      const jwtToken = await tokenAccessClient();
       const res = await fetch(`${API_URL}/cart/${id}`, {
         method: "DELETE",
+        headers: {
+          authorization: `Bearer ${jwtToken}`,
+        },
       });
       if (!res.ok) throw new Error("Delete failed");
       toast.success("Item removed from basket.");
@@ -149,9 +162,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const clearCart = async () => {
     if (!userEmail) return;
     try {
+      const jwtToken = await tokenAccessClient();
       await fetch(
         `${API_URL}/cart/clear/${encodeURIComponent(userEmail)}`,
-        { method: "DELETE" }
+        {
+          method: "DELETE",
+          headers: {
+            authorization: `Bearer ${jwtToken}`,
+          },
+        }
       );
       setCartItems([]);
     } catch {
