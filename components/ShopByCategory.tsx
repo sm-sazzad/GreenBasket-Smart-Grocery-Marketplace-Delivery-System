@@ -28,7 +28,7 @@ export default function ShopByCategory() {
 
   return (
     <section className="bg-[#FAF7F0] py-20 text-[#003B2F]">
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}

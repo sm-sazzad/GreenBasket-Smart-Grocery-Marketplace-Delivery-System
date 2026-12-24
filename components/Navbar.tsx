@@ -76,8 +76,7 @@ export default function Navbar({
   const activeUser: NavbarUser = session?.user
     ? {
         name: session.user.name,
-        role:
-          (session.user as { role?: string }).role || "Customer",
+        role: (session.user as { role?: string }).role || "Customer",
         avatar: session.user.image || undefined,
       }
     : user;
@@ -103,7 +102,7 @@ export default function Navbar({
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#003B2F] text-white shadow-[0_10px_40px_rgba(0,59,47,0.35)]">
-      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto flex h-18 max-w-360 items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         {/* Logo */}
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A6E22E] text-[#003B2F]">
@@ -256,10 +255,7 @@ export default function Navbar({
             >
               <Menu className="h-5 w-5" />
             </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="w-[300px] bg-[#003B2F] text-white"
-            >
+            <SheetContent side="right" className="w-75 bg-[#003B2F] text-white">
               <SheetHeader>
                 <SheetTitle className="flex items-center gap-2.5 text-white">
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A6E22E] text-[#003B2F]">

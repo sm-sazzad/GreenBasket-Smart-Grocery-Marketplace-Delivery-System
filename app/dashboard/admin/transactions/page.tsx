@@ -29,9 +29,7 @@ export default function ManageTransactionsPage() {
   useEffect(() => {
     setLoading(true);
     const query =
-      filter === "All"
-        ? ""
-        : `?paymentStatus=${encodeURIComponent(filter)}`;
+      filter === "All" ? "" : `?paymentStatus=${encodeURIComponent(filter)}`;
 
     tokenAccessClient()
       .then((jwtToken) =>
@@ -39,7 +37,7 @@ export default function ManageTransactionsPage() {
           headers: {
             authorization: `Bearer ${jwtToken}`,
           },
-        })
+        }),
       )
       .then((res) => res.json())
       .then((data) => setTransactions(Array.isArray(data) ? data : []))
@@ -110,7 +108,7 @@ export default function ManageTransactionsPage() {
       ) : (
         <Card className="overflow-hidden rounded-3xl border-[#003B2F]/10 bg-white shadow-sm">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-sm">
+            <table className="w-full min-w-170 text-left text-sm">
               <thead className="bg-[#FAF7F0] text-xs font-bold uppercase tracking-wider text-[#003B2F]/65">
                 <tr>
                   <th className="px-6 py-4">Transaction ID</th>
