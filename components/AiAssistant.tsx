@@ -95,7 +95,7 @@ export default function AiAssistant() {
     <div className="fixed bottom-5 right-5 z-50">
       {/* Chat Box */}
       {open && (
-        <div className="mb-3 flex h-[480px] w-[340px] flex-col overflow-hidden rounded-3xl border border-[#003B2F]/15 bg-[#FAF7F0] shadow-2xl sm:w-[370px]">
+        <div className="mb-3 flex h-120 w-85 flex-col overflow-hidden rounded-3xl border border-[#003B2F]/15 bg-[#FAF7F0] shadow-2xl sm:w-92.5">
           {/* Header */}
           <div className="flex items-center justify-between bg-[#003B2F] px-5 py-4 text-white">
             <div className="flex items-center gap-2.5">
@@ -229,14 +229,20 @@ export default function AiAssistant() {
         </div>
       )}
 
-      {/* Floating Toggle Button */}
+      {/* Floating Toggle Button with subtle premium live indicator */}
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="ml-auto flex h-14 cursor-pointer items-center gap-2 rounded-full bg-[#003B2F] px-5 font-bold text-[#A6E22E] shadow-xl transition hover:scale-105"
+        className="relative ml-auto flex h-14 cursor-pointer items-center gap-2.5 rounded-full border border-[#A6E22E]/40 bg-[#003B2F] px-5 font-bold text-[#A6E22E] shadow-[0_12px_32px_rgba(0,59,47,0.35),0_0_20px_rgba(166,226,46,0.2)] transition duration-300 hover:scale-105 hover:border-[#A6E22E] hover:shadow-[0_14px_36px_rgba(0,59,47,0.45),0_0_26px_rgba(166,226,46,0.35)]"
       >
         <Sparkles className="h-5 w-5" />
         <span className="text-sm">{open ? "Close AI" : "Ask AI"}</span>
+        {!open && (
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#A6E22E] opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#A6E22E]" />
+          </span>
+        )}
       </button>
     </div>
   );

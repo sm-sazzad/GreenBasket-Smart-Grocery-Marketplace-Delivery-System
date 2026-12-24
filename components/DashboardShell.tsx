@@ -11,6 +11,7 @@ import {
   PlusCircle,
   ClipboardList,
   ShoppingCart,
+  Heart,
   Users,
   Receipt,
   User,
@@ -59,6 +60,7 @@ function getNavItems(role: string): NavItem[] {
   return [
     { label: "Overview", href: "/dashboard/customer", icon: LayoutDashboard },
     { label: "My Cart", href: "/dashboard/cart", icon: ShoppingCart },
+    { label: "Wishlist", href: "/dashboard/wishlist", icon: Heart },
     { label: "My Orders", href: "/dashboard/my-orders", icon: ClipboardList },
     { label: "Profile", href: "/dashboard/profile", icon: User },
   ];

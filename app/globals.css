@@ -137,3 +137,72 @@
     cursor: pointer;
   }
 }
+
+/* Dark mode overrides for GreenBasket palette */
+html.dark body,
+html.dark .bg-\[\#FAF7F0\],
+html.dark .bg-\[\#FAF7F0\]\/90,
+html.dark .bg-\[\#FAF7F0\]\/80,
+html.dark .bg-\[\#FAF7F0\]\/70,
+html.dark .bg-\[\#FAF7F0\]\/60,
+html.dark .bg-\[\#FAF7F0\]\/50 {
+  background-color: #071a15 !important;
+  color: #f3f7f4 !important;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/80,
+html.dark .bg-gray-50,
+html.dark .bg-gray-100,
+html.dark .bg-neutral-50 {
+  background-color: #0d261f !important;
+  color: #f3f7f4 !important;
+}
+
+html.dark .text-\[\#003B2F\],
+html.dark .text-\[\#003B2F\]\/90,
+html.dark .text-\[\#003B2F\]\/80,
+html.dark .text-\[\#003B2F\]\/75,
+html.dark .text-\[\#003B2F\]\/70,
+html.dark .text-\[\#003B2F\]\/65,
+html.dark .text-\[\#003B2F\]\/60,
+html.dark .text-\[\#003B2F\]\/55,
+html.dark .text-\[\#003B2F\]\/50,
+html.dark .text-\[\#003B2F\]\/45,
+html.dark .text-\[\#003B2F\]\/40 {
+  color: #e6f2ec !important;
+}
+
+html.dark .bg-\[\#A6E22E\],
+html.dark .bg-\[\#A6E22E\] * {
+  color: #003b2f !important;
+}
+
+html.dark .border-\[\#003B2F\]\/10,
+html.dark .border-\[\#003B2F\]\/15,
+html.dark .border-\[\#003B2F\]\/20 {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #071a15 !important;
+  color: #f3f7f4 !important;
+}
+
+/* Recharts dark mode contrast */
+html.dark .recharts-bar-rectangle path {
+  fill: #a6e22e !important;
+}
+
+html.dark .recharts-cartesian-axis-tick text,
+html.dark .recharts-text {
+  fill: #e6f2ec !important;
+}
+
+html.dark .recharts-cartesian-grid line {
+  stroke: rgba(255, 255, 255, 0.15) !important;
+}

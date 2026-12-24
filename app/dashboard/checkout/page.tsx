@@ -32,6 +32,8 @@ export default function CheckoutPage() {
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [stripeLoading, setStripeLoading] = useState(false);
   const [codLoading, setCodLoading] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const isBusy = stripeLoading || codLoading;
 
   const subtotal = cartItems.reduce(
@@ -39,7 +41,23 @@ export default function CheckoutPage() {
     0
   );
   const deliveryCharge = subtotal === 0 || subtotal >= 1000 ? 0 : 60;
-  const totalAmount = subtotal + deliveryCharge;
+  const couponDiscount =
+    appliedCoupon === "FRESH10"
+      ? Math.round(subtotal * 0.1)
+      : appliedCoupon === "SAVE50"
+        ? Math.min(50, subtotal)
+        : 0;
+  const totalAmount = Math.max(0, subtotal + deliveryCharge - couponDiscount);
+
+  const handleApplyCoupon = () => {
+    const code = couponInput.trim().toUpperCase();
+    if (code === "FRESH10" || code === "SAVE50") {
+      setAppliedCoupon(code);
+      toast.success(`Coupon "${code}" applied!`);
+    } else {
+      toast.error('Invalid coupon. Try "FRESH10" (10% off) or "SAVE50" (৳50 off).');
+    }
+  };
 
   const validateForm = () => {
     if (
@@ -246,11 +264,36 @@ export default function CheckoutPage() {
                 ))}
               </div>
 
+              {/* Coupon / Promo Code */}
+              <div className="mt-4 flex gap-2 border-b border-white/15 pb-4">
+                <input
+                  type="text"
+                  value={couponInput}
+                  onChange={(e) => setCouponInput(e.target.value)}
+                  placeholder="Promo code (FRESH10)"
+                  className="h-10 flex-1 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-bold uppercase text-white placeholder:normal-case placeholder:text-white/50 outline-none focus:border-[#A6E22E]"
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleApplyCoupon}
+                  className="h-10 rounded-full bg-white px-4 text-xs font-bold text-[#003B2F] hover:bg-[#A6E22E]"
+                >
+                  Apply
+                </Button>
+              </div>
+
               <div className="mt-4 space-y-2 border-b border-white/15 pb-4 text-sm">
                 <div className="flex justify-between text-white/80">
                   <span>Subtotal</span>
                   <span className="font-bold text-white">৳{subtotal}</span>
                 </div>
+                {couponDiscount > 0 && (
+                  <div className="flex justify-between text-[#A6E22E]">
+                    <span>Coupon ({appliedCoupon})</span>
+                    <span className="font-bold">-৳{couponDiscount}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-white/80">
                   <span>Delivery Charge</span>
                   <span className="font-bold text-[#A6E22E]">

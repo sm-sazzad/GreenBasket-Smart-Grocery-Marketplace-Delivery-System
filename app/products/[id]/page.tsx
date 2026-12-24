@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { useCart } from "@/components/CartProvider";
+import ProductReviews from "@/components/ProductReviews";
 import { API_URL } from "@/lib/api";
 
 type Product = {
@@ -415,6 +416,8 @@ export default function ProductDetailsPage() {
                 </div>
               </div>
             </motion.section>
+
+            <ProductReviews product={product} />
 
             {/* Product Details & Delivery Specifications Grid */}
             <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">

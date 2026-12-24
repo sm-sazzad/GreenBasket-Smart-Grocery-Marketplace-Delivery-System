@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { signOut, useSession } from "@/lib/auth-client";
 import { useCart } from "@/components/CartProvider";
+import ThemeToggle from "@/components/ThemeToggle";
 import { motion } from "framer-motion";
 import {
   ShoppingBasket,
@@ -138,6 +139,8 @@ export default function Navbar({
 
         {/* Right side */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <ThemeToggle />
+
           {/* Basket with shadcn Badge count */}
           <Button
             nativeButton={false}

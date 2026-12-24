@@ -105,7 +105,10 @@ export default function FeaturedProducts() {
                   whileHover={{ y: -6 }}
                 >
                   <Card className="group flex h-full flex-col gap-0 overflow-hidden rounded-3xl border-[#003B2F]/10 bg-[#FAF7F0]/50 py-0 shadow-sm transition-shadow duration-300 hover:shadow-[0_20px_45px_rgba(0,59,47,0.1)]">
-                    <div className="relative h-52 overflow-hidden">
+                    <Link
+                      href={`/products/${product._id}`}
+                      className="relative block h-52 overflow-hidden"
+                    >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={product.image}
@@ -128,7 +131,7 @@ export default function FeaturedProducts() {
                       >
                         {outOfStock ? "Out of Stock" : "In Stock"}
                       </Badge>
-                    </div>
+                    </Link>
 
                     <CardContent className="flex flex-1 flex-col justify-between p-5">
                       <div>
