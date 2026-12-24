@@ -4,8 +4,16 @@ import { nextCookies } from "better-auth/next-js";
 import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 
-const client = new MongoClient(process.env.MONGODB_URI!);
-const db = client.db("greenbasket");
+// Reuse MongoClient across Vercel serverless invocations (fixes MongoTopologyClosedError)
+const globalForMongo = globalThis as unknown as {
+  mongoClient?: MongoClient;
+};
+
+const client =
+  globalForMongo.mongoClient ?? new MongoClient(process.env.MONGODB_URI!);
+globalForMongo.mongoClient = client;
+
+const db = client.db(process.env.DB_NAME || "greenbasket");
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
