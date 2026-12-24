@@ -92,10 +92,10 @@ export default function AiAssistant() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-50">
+    <div className="fixed bottom-4 right-4 z-50 sm:bottom-5 sm:right-5">
       {/* Chat Box */}
       {open && (
-        <div className="mb-3 flex h-120 w-85 flex-col overflow-hidden rounded-3xl border border-[#003B2F]/15 bg-[#FAF7F0] shadow-2xl sm:w-92.5">
+        <div className="mb-3 flex h-[70vh] max-h-120 w-[calc(100vw-2rem)] max-w-92.5 flex-col overflow-hidden rounded-3xl border border-[#003B2F]/15 bg-[#FAF7F0] shadow-2xl">
           {/* Header */}
           <div className="flex items-center justify-between bg-[#003B2F] px-5 py-4 text-white">
             <div className="flex items-center gap-2.5">
