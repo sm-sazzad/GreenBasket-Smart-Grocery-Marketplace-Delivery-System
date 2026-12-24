@@ -42,7 +42,8 @@ function getNavItems(role: string): NavItem[] {
   if (role === "Admin") {
     return [
       { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
-      { label: "Manage Managers", href: "/dashboard/admin/managers", icon: Users },
+      { label: "Manage Users", href: "/dashboard/admin/users", icon: Users },
+      { label: "Manage Managers", href: "/dashboard/admin/managers", icon: Store },
       { label: "Transactions", href: "/dashboard/admin/transactions", icon: Receipt },
       { label: "Profile", href: "/dashboard/profile", icon: User },
     ];
