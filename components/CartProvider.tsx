@@ -91,7 +91,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const addToCart = async (product: AddToCartInput, quantity = 1) => {
     if (!userEmail) {
       toast.error("Please login first to add items to your basket.");
-      router.push("/login");
+      router.push(
+        `/login?callbackUrl=${encodeURIComponent(window.location.pathname)}`
+      );
       return;
     }
 

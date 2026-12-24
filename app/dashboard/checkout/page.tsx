@@ -88,6 +88,7 @@ export default function CheckoutPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: cartItems,
+          couponCode: appliedCoupon,
           deliveryInfo: {
             customerName: customerName.trim(),
             contactNumber: contactNumber.trim(),
@@ -126,6 +127,7 @@ export default function CheckoutPage() {
           contactNumber: contactNumber.trim(),
           deliveryAddress: deliveryAddress.trim(),
           items: cartItems,
+          couponCode: appliedCoupon,
           subtotal,
           deliveryCharge,
           totalAmount,

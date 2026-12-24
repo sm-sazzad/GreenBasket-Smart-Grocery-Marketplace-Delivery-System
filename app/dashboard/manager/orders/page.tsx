@@ -52,6 +52,7 @@ type Order = {
 const ORDER_STATUSES = [
   "pending",
   "confirm",
+  "Processing",
   "Ready for Delivery",
   "Out for Delivery",
   "Delivered",

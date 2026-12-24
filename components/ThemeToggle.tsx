@@ -9,8 +9,9 @@ export default function ThemeToggle() {
   useEffect(() => {
     const saved = localStorage.getItem("gb-theme");
     const isDark = saved === "dark";
-    setDark(isDark);
     document.documentElement.classList.toggle("dark", isDark);
+    const id = requestAnimationFrame(() => setDark(isDark));
+    return () => cancelAnimationFrame(id);
   }, []);
 
   const toggleTheme = () => {

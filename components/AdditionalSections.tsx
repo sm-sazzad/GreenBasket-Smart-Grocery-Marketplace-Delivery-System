@@ -47,7 +47,7 @@ const testimonials = [
     name: "Farhana Karim",
     location: "Uttara, Dhaka",
     quote:
-      "Everything from fresh fruits to pantry essentials is in one place, and checkout with SSLCommerz is super smooth.",
+      "Everything from fresh fruits to pantry essentials is in one place, and checkout with Stripe is super smooth.",
   },
 ];
 

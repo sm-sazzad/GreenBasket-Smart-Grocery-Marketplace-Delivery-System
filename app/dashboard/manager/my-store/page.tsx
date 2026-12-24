@@ -109,6 +109,15 @@ export default function MyStorePage() {
     e.preventDefault();
     if (!editing) return;
 
+    const priceNum = Number(editing.price);
+    const discountNum = editing.discountPrice
+      ? Number(editing.discountPrice)
+      : null;
+    const discountPercent =
+      discountNum && discountNum > 0 && discountNum < priceNum
+        ? Math.round(((priceNum - discountNum) / priceNum) * 100)
+        : 0;
+
     setSaving(true);
     try {
       const jwtToken = await tokenAccessClient();
@@ -123,10 +132,9 @@ export default function MyStorePage() {
           category: editing.category,
           storeName: editing.storeName,
           description: editing.description,
-          price: Number(editing.price),
-          discountPrice: editing.discountPrice
-            ? Number(editing.discountPrice)
-            : null,
+          price: priceNum,
+          discountPrice: discountNum,
+          discountPercent,
           unit: editing.unit,
           stock: Number(editing.stock),
           featured: Boolean(editing.featured),

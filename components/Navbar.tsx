@@ -39,7 +39,6 @@ import {
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
-import { Separator } from "@/components/ui/separator";
 
 type NavbarUser = {
   name: string;

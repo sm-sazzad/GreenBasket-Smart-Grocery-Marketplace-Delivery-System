@@ -27,7 +27,6 @@ export default function ManageTransactionsPage() {
   const [filter, setFilter] = useState("All");
 
   useEffect(() => {
-    setLoading(true);
     const query =
       filter === "All" ? "" : `?paymentStatus=${encodeURIComponent(filter)}`;
 
@@ -67,7 +66,10 @@ export default function ManageTransactionsPage() {
             <button
               key={tab}
               type="button"
-              onClick={() => setFilter(tab)}
+              onClick={() => {
+                setLoading(true);
+                setFilter(tab);
+              }}
               className={`rounded-full px-5 py-1.5 text-xs font-bold transition ${
                 active
                   ? "bg-[#003B2F] text-[#A6E22E]"

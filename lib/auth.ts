@@ -25,7 +25,7 @@ export const auth = betterAuth({
   user: {
     additionalFields: {
       role: {
-        type: "string",
+        type: ["Customer", "Store Manager"],
         required: false,
         defaultValue: "Customer",
       },
