@@ -18,9 +18,7 @@
 
 <br />
 
-[🌐 Live Demo](http://localhost:3000) &nbsp;•&nbsp; [⚡ API Server](http://localhost:5000) &nbsp;•&nbsp; [✨ Features](#-key-features) &nbsp;•&nbsp; [⚙️ Setup](#️-local-setup)
-
-> **Note:** Replace `localhost` links with your deployed Vercel URLs after deployment.
+[🌐 Live Demo](https://greenbasket-alpha.vercel.app/) &nbsp;•&nbsp; [⚡ API Server](https://greenbasket-server-alpha.vercel.app/) &nbsp;•&nbsp; [📦 Server Repo](https://github.com/sm-sazzad/GreenBasket-Server) &nbsp;•&nbsp; [✨ Features](#-key-features) &nbsp;•&nbsp; [⚙️ Setup](#️-local-setup)
 
 </div>
 
@@ -118,8 +116,8 @@ Managing grocery shopping manually is slow for customers and chaotic for store o
 
 ```bash
 # 1. Clone the repository
-git clone <client-repo-url>
-cd greenbasket
+git clone https://github.com/sm-sazzad/GreenBasket-Smart-Grocery-Marketplace-Delivery-System.git
+cd GreenBasket-Smart-Grocery-Marketplace-Delivery-System
 
 # 2. Install dependencies
 npm install

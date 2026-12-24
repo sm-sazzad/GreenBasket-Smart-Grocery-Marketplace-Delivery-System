@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -19,6 +19,7 @@ import {
   Menu,
   X,
   ArrowLeft,
+  Home,
 } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -78,7 +79,19 @@ export default function DashboardShell({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
-  const navItems = getNavItems(user.role);
+  // স্ক্রিন বড় (lg: 1024px+) হলে মোবাইল ড্যাশবোর্ড সাইডবার অটোমেটিক বন্ধ হবে
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setSidebarOpen(false);
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const displayRole = user.role === "Normal User" ? "Customer" : user.role;
+  const navItems = getNavItems(displayRole);
 
   const handleLogout = async () => {
     setLogoutModalOpen(false);
@@ -113,7 +126,7 @@ export default function DashboardShell({
       {/* Nav links */}
       <nav className="flex-1 space-y-1.5 overflow-y-auto px-4 py-6">
         <p className="mb-3 px-3 text-[11px] font-bold uppercase tracking-[0.18em] text-[#A6E22E]/80">
-          {user.role} Panel
+          {displayRole} Panel
         </p>
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -147,7 +160,7 @@ export default function DashboardShell({
           </Avatar>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold">{user.name}</p>
-            <p className="truncate text-xs text-[#A6E22E]">{user.role}</p>
+            <p className="truncate text-xs text-[#A6E22E]">{displayRole}</p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -219,6 +232,14 @@ export default function DashboardShell({
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Storefront
+          </Link>
+
+          <Link
+            href="/"
+            aria-label="Go Home"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#003B2F]/15 bg-[#FAF7F0] text-[#003B2F] transition hover:border-[#2FA84F] sm:hidden"
+          >
+            <Home className="h-4 w-4" />
           </Link>
         </header>
 

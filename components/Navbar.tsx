@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -72,12 +72,27 @@ export default function Navbar({
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
+  // স্ক্রিন বড় (lg: 1024px+) হলে মোবাইল সাইডবার অটোমেটিক বন্ধ হবে
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setSheetOpen(false);
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   const displayCartCount = cartCount ?? liveCartCount;
+
+  const rawRole =
+    (session?.user as { role?: string } | undefined)?.role || "Customer";
+  const displayRole = rawRole === "Normal User" ? "Customer" : rawRole;
 
   const activeUser: NavbarUser = session?.user
     ? {
         name: session.user.name,
-        role: (session.user as { role?: string }).role || "Customer",
+        role: displayRole,
         avatar: session.user.image || undefined,
       }
     : user;
@@ -103,13 +118,13 @@ export default function Navbar({
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#003B2F] text-white shadow-[0_10px_40px_rgba(0,59,47,0.35)]">
-      <div className="mx-auto flex h-18 max-w-360 items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto flex h-16 max-w-360 items-center justify-between gap-2 px-3 sm:h-18 sm:gap-4 sm:px-6 lg:px-10">
         {/* Logo */}
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A6E22E] text-[#003B2F]">
-            <ShoppingBasket className="h-5 w-5" strokeWidth={2.4} />
+        <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#A6E22E] text-[#003B2F] sm:h-10 sm:w-10">
+            <ShoppingBasket className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.4} />
           </span>
-          <span className="text-xl font-extrabold tracking-tight">
+          <span className="text-base font-extrabold tracking-tight sm:text-xl">
             Green<span className="text-[#A6E22E]">Basket</span>
           </span>
         </Link>
@@ -120,7 +135,7 @@ export default function Navbar({
             <Link
               key={link.href}
               href={link.href}
-              className={`relative rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${
+              className={`relative rounded-full px-2.5 py-2 text-sm font-medium transition-colors xl:px-4 xl:text-[15px] ${
                 isActive(link.href)
                   ? "text-[#A6E22E]"
                   : "text-white/85 hover:text-white"
@@ -138,14 +153,14 @@ export default function Navbar({
         </nav>
 
         {/* Right side */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <ThemeToggle />
 
           {/* Basket with shadcn Badge count */}
           <Button
             nativeButton={false}
             variant="outline"
-            className="relative rounded-full border-white/25 bg-transparent text-white hover:border-[#A6E22E] hover:bg-transparent hover:text-[#A6E22E]"
+            className="relative h-8 w-8 rounded-full border-white/25 bg-transparent p-0 text-white hover:border-[#A6E22E] hover:bg-transparent hover:text-[#A6E22E] sm:h-10 sm:w-auto sm:px-4"
             render={<Link href="/dashboard/cart" />}
           >
             <ShoppingBasket className="h-4 w-4" />
@@ -164,7 +179,7 @@ export default function Navbar({
                 render={
                   <Button
                     variant="ghost"
-                    className="h-auto rounded-full py-1 pl-1 pr-2 text-white hover:bg-white/10 hover:text-white"
+                    className="hidden h-auto rounded-full py-1 pl-1 pr-2 text-white hover:bg-white/10 hover:text-white lg:flex"
                   />
                 }
               >
@@ -174,7 +189,7 @@ export default function Navbar({
                     {activeUser.name.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <span className="hidden text-left leading-tight md:block">
+                <span className="hidden text-left leading-tight xl:block">
                   <span className="block text-sm font-semibold">
                     {activeUser.name}
                   </span>
@@ -251,14 +266,17 @@ export default function Navbar({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="rounded-full text-white hover:bg-white/10 hover:text-white lg:hidden"
+                  className="h-10 w-10 rounded-full text-white hover:bg-white/10 hover:text-white lg:hidden"
                   aria-label="Open menu"
                 />
               }
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-6 w-6" />
             </SheetTrigger>
-            <SheetContent side="right" className="w-75 bg-[#003B2F] text-white">
+            <SheetContent
+              side="right"
+              className="flex h-full w-75 flex-col bg-[#003B2F] text-white"
+            >
               <SheetHeader>
                 <SheetTitle className="flex items-center gap-2.5 text-white">
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A6E22E] text-[#003B2F]">
@@ -268,7 +286,7 @@ export default function Navbar({
                 </SheetTitle>
               </SheetHeader>
 
-              <nav className="mt-6 space-y-1 px-1">
+              <nav className="mt-6 flex-1 space-y-1 overflow-y-auto px-1">
                 {links.map((link) => (
                   <SheetClose
                     key={link.href}
@@ -288,59 +306,73 @@ export default function Navbar({
                 ))}
               </nav>
 
-              <Separator className="my-5 bg-white/15" />
+              <div className="mt-auto border-t border-white/15 pt-4 pb-2">
+                {activeUser ? (
+                  <div className="space-y-3 px-1">
+                    <div className="flex items-center gap-3 rounded-2xl bg-white/5 p-3">
+                      <Avatar className="h-10 w-10 ring-2 ring-[#A6E22E]">
+                        <AvatarImage
+                          src={activeUser.avatar}
+                          alt={activeUser.name}
+                        />
+                        <AvatarFallback className="bg-[#A6E22E] font-bold text-[#003B2F]">
+                          {activeUser.name.charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0 leading-tight">
+                        <p className="truncate font-semibold">
+                          {activeUser.name}
+                        </p>
+                        <p className="text-xs text-[#A6E22E]">
+                          {activeUser.role}
+                        </p>
+                      </div>
+                    </div>
 
-              {activeUser ? (
-                <div className="flex items-center justify-between gap-3 px-1">
-                  <div className="flex items-center gap-3">
-                    <Avatar className="h-10 w-10 ring-2 ring-[#A6E22E]">
-                      <AvatarImage
-                        src={activeUser.avatar}
-                        alt={activeUser.name}
-                      />
-                      <AvatarFallback className="bg-[#A6E22E] font-bold text-[#003B2F]">
-                        {activeUser.name.charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="leading-tight">
-                      <p className="font-semibold">{activeUser.name}</p>
-                      <p className="text-xs text-[#A6E22E]">
-                        {activeUser.role}
-                      </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <SheetClose
+                        render={
+                          <Link
+                            href="/"
+                            className="flex items-center justify-center gap-1.5 rounded-xl border border-white/20 py-2.5 text-xs font-bold text-white/90 transition hover:bg-white/10"
+                          />
+                        }
+                      >
+                        Home
+                      </SheetClose>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSheetOpen(false);
+                          setLogoutModalOpen(true);
+                        }}
+                        className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-red-400/30 bg-red-500/10 py-2.5 text-xs font-bold text-red-300 transition hover:bg-red-500/20"
+                      >
+                        <LogOut className="h-3.5 w-3.5" />
+                        Logout
+                      </button>
                     </div>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => {
-                      setSheetOpen(false);
-                      setLogoutModalOpen(true);
-                    }}
-                    aria-label="Logout"
-                    className="rounded-full text-red-400 hover:bg-white/10 hover:text-red-300"
-                  >
-                    <LogOut className="h-4 w-4" />
-                  </Button>
-                </div>
-              ) : (
-                <div className="flex gap-3 px-1">
-                  <Button
-                    nativeButton={false}
-                    variant="outline"
-                    className="flex-1 rounded-full border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
-                    render={<Link href="/login" />}
-                  >
-                    Login
-                  </Button>
-                  <Button
-                    nativeButton={false}
-                    className="flex-1 rounded-full bg-[#A6E22E] font-semibold text-[#003B2F] hover:bg-[#95cf24]"
-                    render={<Link href="/register" />}
-                  >
-                    Register
-                  </Button>
-                </div>
-              )}
+                ) : (
+                  <div className="flex gap-3 px-1">
+                    <Button
+                      nativeButton={false}
+                      variant="outline"
+                      className="flex-1 rounded-full border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                      render={<Link href="/login" />}
+                    >
+                      Login
+                    </Button>
+                    <Button
+                      nativeButton={false}
+                      className="flex-1 rounded-full bg-[#A6E22E] font-semibold text-[#003B2F] hover:bg-[#95cf24]"
+                      render={<Link href="/register" />}
+                    >
+                      Register
+                    </Button>
+                  </div>
+                )}
+              </div>
             </SheetContent>
           </Sheet>
         </div>

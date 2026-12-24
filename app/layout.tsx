@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { CartProvider } from "@/components/CartProvider";
 import AiAssistant from "@/components/AiAssistant";
+import ToastSoundListener from "@/components/ToastSoundListener";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       >
         <CartProvider>{children}</CartProvider>
         <AiAssistant />
+        <ToastSoundListener />
         <Toaster
           position="top-right"
           toastOptions={{
