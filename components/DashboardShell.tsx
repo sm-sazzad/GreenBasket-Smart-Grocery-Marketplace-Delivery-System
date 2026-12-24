@@ -74,10 +74,12 @@ export default function DashboardShell({
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
   const navItems = getNavItems(user.role);
 
   const handleLogout = async () => {
+    setLogoutModalOpen(false);
     await signOut();
     toast.success("Logged out successfully.");
     router.push("/");
@@ -156,8 +158,8 @@ export default function DashboardShell({
           </Link>
           <button
             type="button"
-            onClick={handleLogout}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-red-400/30 bg-red-500/10 py-2 text-xs font-semibold text-red-300 transition hover:bg-red-500/20"
+            onClick={() => setLogoutModalOpen(true)}
+            className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-red-400/30 bg-red-500/10 py-2 text-xs font-semibold text-red-300 transition hover:bg-red-500/20"
           >
             <LogOut className="h-3.5 w-3.5" />
             Logout
@@ -220,6 +222,54 @@ export default function DashboardShell({
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
+
+      {/* Logout Confirmation Modal */}
+      {logoutModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => setLogoutModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl bg-white p-6 text-[#003B2F] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+                  <LogOut className="h-5 w-5" />
+                </span>
+                <h2 className="text-lg font-extrabold">Confirm Logout</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLogoutModalOpen(false)}
+                aria-label="Close modal"
+                className="rounded-full p-1 text-[#003B2F]/60 hover:bg-[#FAF7F0]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="mt-3 text-sm text-[#003B2F]/70">
+              Are you sure you want to log out of your GreenBasket account?
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setLogoutModalOpen(false)}
+                className="rounded-full border-[#003B2F]/20 px-5 font-bold"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleLogout}
+                className="rounded-full bg-red-600 px-5 font-bold text-white hover:bg-red-700"
+              >
+                Logout
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

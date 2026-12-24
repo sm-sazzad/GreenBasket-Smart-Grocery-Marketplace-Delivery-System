@@ -69,6 +69,7 @@ export default function Navbar({
   const { cartCount: liveCartCount } = useCart();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
 
   const displayCartCount = cartCount ?? liveCartCount;
 
@@ -86,6 +87,7 @@ export default function Navbar({
     : baseLinks;
 
   const handleLogout = async () => {
+    setLogoutModalOpen(false);
     if (onLogout) {
       onLogout();
     } else {
@@ -208,7 +210,10 @@ export default function Navbar({
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  onClick={handleLogout}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setLogoutModalOpen(true);
+                  }}
                   className="text-red-600 focus:text-red-600"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
@@ -308,7 +313,10 @@ export default function Navbar({
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={handleLogout}
+                    onClick={() => {
+                      setSheetOpen(false);
+                      setLogoutModalOpen(true);
+                    }}
                     aria-label="Logout"
                     className="rounded-full text-red-400 hover:bg-white/10 hover:text-red-300"
                   >
@@ -338,6 +346,44 @@ export default function Navbar({
           </Sheet>
         </div>
       </div>
+
+      {/* Logout Confirmation Modal */}
+      {logoutModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => setLogoutModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl bg-white p-6 text-[#003B2F] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+                <LogOut className="h-5 w-5" />
+              </span>
+              <h2 className="text-lg font-extrabold">Confirm Logout</h2>
+            </div>
+            <p className="mt-3 text-sm text-[#003B2F]/70">
+              Are you sure you want to log out of your GreenBasket account?
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setLogoutModalOpen(false)}
+                className="rounded-full border-[#003B2F]/20 px-5 font-bold"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleLogout}
+                className="rounded-full bg-red-600 px-5 font-bold text-white hover:bg-red-700"
+              >
+                Logout
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
