@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server";
 import { headers } from "next/headers";
-import { MongoClient, ObjectId } from "mongodb";
+import { ObjectId } from "mongodb";
 import { stripe } from "@/lib/stripe";
 import { auth } from "@/lib/auth";
-
-const client = new MongoClient(process.env.MONGODB_URI!);
-const db = client.db("greenbasket");
+import { db } from "@/lib/mongodb";
 
 type CartItem = {
   productId?: string;
